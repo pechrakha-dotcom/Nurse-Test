@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Candidate study profile, target exam role, and preferred target ministry for Cambodia Contract Civil Servant exam preparation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the candidate."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Candidate display name (1 to 80 characters)."
+        },
+        "targetPosition": {
+          "type": "string",
+          "description": "Optional target contract officer position (0 to 100 characters)."
+        },
+        "targetMinistryId": {
+          "type": "string",
+          "description": "Optional preferred target Cambodian ministry ID (0 to 40 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile creation timestamp (submitted via FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (submitted via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Completed mock exam or practice session record for a candidate across general subjects or Cambodian ministries.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the candidate who completed the attempt."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["TIMED_EXAM", "PRACTICE"],
+          "description": "Exam delivery mode."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "ALL",
+            "GENERAL_KNOWLEDGE",
+            "CIVIL_SERVICE_LAW",
+            "ADMINISTRATION",
+            "LOGIC_IQ",
+            "DIGITAL_GOV",
+            "ENGLISH",
+            "BOOKMARKS",
+            "WRONG_REVIEW",
+            "MINISTRY_MCS",
+            "MINISTRY_MEF",
+            "MINISTRY_MOI",
+            "MINISTRY_MOEYS",
+            "MINISTRY_MOH",
+            "MINISTRY_MAFF",
+            "MINISTRY_MPTC",
+            "MINISTRY_MOC",
+            "MINISTRY_MLMUPC",
+            "MOH_MEDICINE",
+            "MOH_NURSING",
+            "MOH_MIDWIFERY",
+            "MOH_PHARMACY",
+            "MOH_LABORATORY",
+            "MOH_PUBLIC_HEALTH",
+            "MOH_ETHICS"
+          ],
+          "description": "Subject category, ministry ID, or special practice set tested."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the attempt (1 to 100)."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Number of correctly answered questions (0 to totalQuestions)."
+        },
+        "unansweredCount": {
+          "type": "integer",
+          "description": "Number of skipped/unanswered questions (0 to totalQuestions)."
+        },
+        "scorePercent": {
+          "type": "integer",
+          "description": "Percentage score from 0 to 100."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Time spent in seconds (0 to 14400)."
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether the candidate achieved the 50% passing threshold."
+        },
+        "wrongQuestionIds": {
+          "type": "array",
+          "description": "Bounded list of up to 60 question IDs answered incorrectly or skipped for targeted review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Attempt completion timestamp (submitted via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "categoryId",
+        "totalQuestions",
+        "correctCount",
+        "unansweredCount",
+        "scorePercent",
+        "durationSeconds",
+        "passed",
+        "wrongQuestionIds",
+        "createdAt"
+      ]
+    },
+    "BookmarkedQuestion": {
+      "title": "BookmarkedQuestion",
+      "description": "General or ministry-specific question saved by a candidate for revision.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the candidate."
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Identifier of the bookmarked question from the exam bank."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "GENERAL_KNOWLEDGE",
+            "CIVIL_SERVICE_LAW",
+            "ADMINISTRATION",
+            "LOGIC_IQ",
+            "DIGITAL_GOV",
+            "ENGLISH",
+            "MINISTRY_MCS",
+            "MINISTRY_MEF",
+            "MINISTRY_MOI",
+            "MINISTRY_MOEYS",
+            "MINISTRY_MOH",
+            "MINISTRY_MAFF",
+            "MINISTRY_MPTC",
+            "MINISTRY_MOC",
+            "MINISTRY_MLMUPC",
+            "MOH_MEDICINE",
+            "MOH_NURSING",
+            "MOH_MIDWIFERY",
+            "MOH_PHARMACY",
+            "MOH_LABORATORY",
+            "MOH_PUBLIC_HEALTH",
+            "MOH_ETHICS"
+          ],
+          "description": "Subject category or ministry ID of the bookmarked question."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional personal study note (up to 300 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Bookmark creation timestamp (submitted via FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (submitted via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "questionId", "categoryId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user candidate study profile."
+    },
+    "/users/{userId}/exam_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "Completed mock exams and practice sessions owned by the candidate."
+    },
+    "/users/{userId}/bookmarks/{questionId}": {
+      "schema": { "$ref": "#/entities/BookmarkedQuestion" },
+      "description": "Questions bookmarked by the candidate for revision."
+    }
+  }
+}

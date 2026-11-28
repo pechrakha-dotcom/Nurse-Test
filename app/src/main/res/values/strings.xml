@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">បង្កើនចំណេះដឹង</string>
+    <string name="app_tagline">ប្រព័ន្ធតេស្តសាកល្បង មន្ត្រីកិច្ចព្រមព្រៀងការងារ កម្ពុជា</string>
+    <string name="created_by_credit">បង្កើតដោយ Kha Pechra</string>
+    <string name="nav_home">ទំព័រដើម</string>
+    <string name="nav_ministries">ក្រសួង</string>
+    <string name="nav_exam">ប្រឡង</string>
+    <string name="nav_bookmarks">ចំណាំ</string>
+    <string name="nav_history">ប្រវត្តិ</string>
+    <string name="auth_welcome_title">ត្រៀមប្រឡងប្រជែងមន្ត្រីកិច្ចព្រមព្រៀងការងារ</string>
+    <string name="auth_welcome_subtitle">ហ្វឹកហាត់សំណួរ-ចម្លើយស្តង់ដារ តាមមុខវិជ្ជាជំនាញ ជាមួយការកំណត់ម៉ោងប្រឡងពិត និងការពន្យល់លម្អិតជាភាសាខ្មែរ។</string>
+    <string name="auth_sign_in_google">ចូលប្រើប្រាស់ជាមួយ Google</string>
+    <string name="auth_signing_in">កំពុងភ្ជាប់គណនី…</string>
+    <string name="auth_feature_mock">តេស្តសាកល្បង ៦០ សំណួរ ចែកជា ៦ មុខវិជ្ជាគោល</string>
+    <string name="auth_feature_explain">បកស្រាយចម្លើយលម្អិត ផ្អែកលើច្បាប់ និងគោលនយោបាយកម្ពុជា</string>
+    <string name="auth_feature_cloud">រក្សាទុកពិន្ទុ ប្រវត្តិប្រឡង និងសំណួរចំណាំលើ Cloud</string>
+    <string name="sign_out">ចាកចេញពីគណនី</string>
+    <string name="error_generic">មានបញ្ហាកើតឡើង សូមព្យាយាមម្តងទៀត។</string>
+    <string name="retry">ព្យាយាមម្តងទៀត</string>
+    <string name="cancel">បោះបង់</string>
+    <string name="confirm">យល់ព្រម</string>
+    <string name="save">រក្សាទុក</string>
+    <string name="delete">លុប</string>
+</resources>

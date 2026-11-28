@@ -1,0 +1,228 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMinistryId(ministryId) {
+      return ministryId in [
+        'MINISTRY_MCS',
+        'MINISTRY_MEF',
+        'MINISTRY_MOI',
+        'MINISTRY_MOEYS',
+        'MINISTRY_MOH',
+        'MINISTRY_MAFF',
+        'MINISTRY_MPTC',
+        'MINISTRY_MOC',
+        'MINISTRY_MLMUPC'
+      ];
+    }
+
+    function isValidHealthSpecialtyId(specialtyId) {
+      return specialtyId in [
+        'MOH_MEDICINE',
+        'MOH_NURSING',
+        'MOH_MIDWIFERY',
+        'MOH_PHARMACY',
+        'MOH_LABORATORY',
+        'MOH_PUBLIC_HEALTH',
+        'MOH_ETHICS'
+      ];
+    }
+
+    function isValidQuestionCategory(categoryId) {
+      return categoryId in [
+        'GENERAL_KNOWLEDGE',
+        'CIVIL_SERVICE_LAW',
+        'ADMINISTRATION',
+        'LOGIC_IQ',
+        'DIGITAL_GOV',
+        'ENGLISH'
+      ] || isValidMinistryId(categoryId) || isValidHealthSpecialtyId(categoryId);
+    }
+
+    function isValidExamCategory(categoryId) {
+      return categoryId in [
+        'ALL',
+        'BOOKMARKS',
+        'WRONG_REVIEW'
+      ] || isValidQuestionCategory(categoryId);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('targetPosition' in data) || (data.targetPosition is string && data.targetPosition.size() <= 100)) &&
+             (!('targetMinistryId' in data) || (data.targetMinistryId is string && (data.targetMinistryId.size() == 0 || isValidMinistryId(data.targetMinistryId)))) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidExamAttempt(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.mode is string &&
+             data.mode in ['TIMED_EXAM', 'PRACTICE'] &&
+             data.categoryId is string &&
+             isValidExamCategory(data.categoryId) &&
+             data.totalQuestions is int &&
+             data.totalQuestions >= 1 &&
+             data.totalQuestions <= 100 &&
+             data.correctCount is int &&
+             data.correctCount >= 0 &&
+             data.correctCount <= data.totalQuestions &&
+             data.unansweredCount is int &&
+             data.unansweredCount >= 0 &&
+             data.unansweredCount <= data.totalQuestions &&
+             (data.correctCount + data.unansweredCount) <= data.totalQuestions &&
+             data.scorePercent is int &&
+             data.scorePercent >= 0 &&
+             data.scorePercent <= 100 &&
+             data.durationSeconds is int &&
+             data.durationSeconds >= 0 &&
+             data.durationSeconds <= 14400 &&
+             data.passed is bool &&
+             data.wrongQuestionIds is list &&
+             data.wrongQuestionIds.size() <= 60 &&
+             (data.wrongQuestionIds.size() == 0 || (data.wrongQuestionIds[0] is string && data.wrongQuestionIds[0].size() <= 64)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidBookmarkedQuestion(data, userId, questionId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.questionId is string &&
+             data.questionId == questionId &&
+             isValidId(data.questionId) &&
+             data.categoryId is string &&
+             isValidQuestionCategory(data.categoryId) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // --- COLLECTION RULES ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'targetPosition', 'targetMinistryId', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetPosition', 'targetMinistryId', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Exam attempts subcollection (immutable once recorded; owner can create, read, list, delete)
+      match /exam_attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll([
+                           'userId',
+                           'mode',
+                           'categoryId',
+                           'totalQuestions',
+                           'correctCount',
+                           'unansweredCount',
+                           'scorePercent',
+                           'durationSeconds',
+                           'passed',
+                           'wrongQuestionIds',
+                           'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId',
+                           'mode',
+                           'categoryId',
+                           'totalQuestions',
+                           'correctCount',
+                           'unansweredCount',
+                           'scorePercent',
+                           'durationSeconds',
+                           'passed',
+                           'wrongQuestionIds',
+                           'createdAt'
+                         ]) &&
+                         isValidExamAttempt(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+      }
+
+      // Bookmarked questions subcollection
+      match /bookmarks/{questionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(questionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(questionId) &&
+                         incoming().keys().hasAll(['userId', 'questionId', 'categoryId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'questionId', 'categoryId', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidBookmarkedQuestion(incoming(), userId, questionId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(questionId) &&
+                         isValidBookmarkedQuestion(incoming(), userId, questionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().questionId == existing().questionId &&
+                         incoming().categoryId == existing().categoryId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(questionId);
+      }
+    }
+  }
+}

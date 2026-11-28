@@ -1,0 +1,6 @@
+{
+  "name": "បង្កើនចំណេះដឹង",
+  "description": "កម្មវិធីតេស្តសាកល្បងសំណួរ-ចម្លើយ ត្រៀមប្រឡងប្រជែងមន្ត្រីកិច្ចព្រមព្រៀងការងារ នៅប្រទេសកម្ពុជា",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
