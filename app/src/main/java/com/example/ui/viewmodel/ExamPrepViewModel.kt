@@ -23,6 +23,7 @@ import com.example.data.model.UserProfile
 import com.example.data.questionbank.DynamicQuestionStore
 import com.example.data.questionbank.KhmerExamQuestionBank
 import com.example.data.repository.ExamDataSource
+import com.example.ui.components.toKhmerNumber
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 sealed interface AiGenerationState {
     data object Idle : AiGenerationState
@@ -177,6 +179,8 @@ class ExamPrepViewModel(
     private var backgroundPrefetchCategoryId: String? = null
     private var lastStepNavigationAtMs: Long? = null
     private val seenQuestionIds = linkedSetOf<String>()
+    private val recentConceptKeys = linkedSetOf<String>()
+    private var lastRoundQuestionIds: Set<String> = emptySet()
     private var pendingAutoExamConfig: ExamConfig? = null
 
     private var bundledAssetsInitJob: Job? = null
@@ -198,6 +202,12 @@ class ExamPrepViewModel(
                     dynamicQuestionStore.loadSeenQuestionIds()
                 }
                 seenQuestionIds.addAll(persistedSeen)
+                // Seed recent concept window from the most recently seen questions
+                persistedSeen.toList().takeLast(RECENT_CONCEPT_WINDOW).forEach { seenId ->
+                    KhmerExamQuestionBank.getQuestionById(seenId)?.let { q ->
+                        recentConceptKeys.add(KhmerExamQuestionBank.conceptKeyOf(q))
+                    }
+                }
                 if (cached.isNotEmpty()) {
                     KhmerExamQuestionBank.registerDynamicQuestions(cached)
                     refreshQuestionBankCounters()
@@ -210,16 +220,25 @@ class ExamPrepViewModel(
         }
     }
 
-    private fun markQuestionsSeen(ids: Collection<String>) {
-        if (ids.isEmpty()) return
-        var changed = false
-        ids.forEach { id ->
-            if (id.isNotBlank() && seenQuestionIds.add(id)) {
-                changed = true
+    private fun markQuestionsSeen(questions: Collection<ExamQuestion>) {
+        if (questions.isEmpty()) return
+        // Update LRU order: remove-then-add moves each shown question to the newest end
+        questions.forEach { q ->
+            if (q.id.isNotBlank()) {
+                seenQuestionIds.remove(q.id)
+                seenQuestionIds.add(q.id)
+                val concept = KhmerExamQuestionBank.conceptKeyOf(q)
+                recentConceptKeys.remove(concept)
+                recentConceptKeys.add(concept)
             }
         }
-        if (changed && dynamicQuestionStore != null) {
-            val snapshot = seenQuestionIds.toSet()
+        // Keep a rolling window of recent concepts so consecutive tests stay maximally diverse
+        while (recentConceptKeys.size > RECENT_CONCEPT_WINDOW) {
+            val oldest = recentConceptKeys.firstOrNull() ?: break
+            recentConceptKeys.remove(oldest)
+        }
+        if (dynamicQuestionStore != null) {
+            val snapshot = LinkedHashSet(seenQuestionIds)
             viewModelScope.launch(Dispatchers.IO) {
                 dynamicQuestionStore.saveSeenQuestionIds(snapshot)
             }
@@ -288,13 +307,13 @@ class ExamPrepViewModel(
             )
             _snackbarMessage.value = when {
                 specialtyScope != null ->
-                    "ឯកទេស «${specialtyScope.shortNameKh}» មានគ្រប់ ១,០០០ សំណួររួចហើយ!"
+                    "ឯកទេស «${specialtyScope.shortNameKh}» មានគ្រប់ 1,000 សំណួររួចហើយ!"
                 scopeId == VAULT_SCOPE_ALL_MOH_SPECIALTIES ->
-                    "ឯកទេសសុខាភិបាលទាំង ${HealthSpecialty.entries.size} មានគ្រប់ $goalTotal សំណួររួចហើយ!"
+                    "ឯកទេសសុខាភិបាលទាំង ${HealthSpecialty.entries.size.toKhmerNumber()} មានគ្រប់ ${goalTotal.toKhmerNumber(withGrouping = true)} សំណួររួចហើយ!"
                 scopeId == ExamCategory.GENERAL_KNOWLEDGE.id ->
-                    "ផ្នែកវប្បធម៌ទូទៅ គោលនយោបាយ ប្រវត្តិសាស្ត្រ និងសង្គម មានគ្រប់ ១,០០០ សំណួររួចហើយ!"
+                    "ផ្នែកវប្បធម៌ទូទៅ គោលនយោបាយ ប្រវត្តិសាស្ត្រ និងសង្គម មានគ្រប់ 1,000 សំណួររួចហើយ!"
                 else ->
-                    "ឃ្លាំងសំណួរមានគ្រប់ ៥,០០០ សំណួររួចហើយ!"
+                    "ឃ្លាំងសំណួរមានគ្រប់ 5,000 សំណួររួចហើយ!"
             }
             return
         }
@@ -342,7 +361,7 @@ class ExamPrepViewModel(
                         consecutiveFailures++
                         if (consecutiveFailures >= 3) {
                             _vaultBuilderState.value = VaultBuilderState.Error(
-                                message = "ការតភ្ជាប់យឺតឬអស់ពេលកំណត់ ប៉ុន្តែសំណួរដែលបង្កើតរួច ($generatedThisRun) ត្រូវបានរក្សាទុកហើយ។",
+                                message = "ការតភ្ជាប់យឺតឬអស់ពេលកំណត់ ប៉ុន្តែសំណួរដែលបង្កើតរួច (${generatedThisRun.toKhmerNumber()}) ត្រូវបានរក្សាទុកហើយ។",
                                 generatedThisRun = generatedThisRun,
                                 totalInBank = currentCountForScope(scopeId)
                             )
@@ -356,7 +375,7 @@ class ExamPrepViewModel(
                         if (consecutiveFailures >= 3) {
                             _vaultBuilderState.value = VaultBuilderState.Error(
                                 message = e.localizedMessage?.takeIf { it.isNotBlank() }
-                                    ?: "មានបញ្ហាបណ្តាញពេលបង្កើតសំណួរ។ សំណួរដែលបង្កើតរួច ($generatedThisRun) ត្រូវបានរក្សាទុកហើយ។",
+                                    ?: "មានបញ្ហាបណ្តាញពេលបង្កើតសំណួរ។ សំណួរដែលបង្កើតរួច (${generatedThisRun.toKhmerNumber()}) ត្រូវបានរក្សាទុកហើយ។",
                                 generatedThisRun = generatedThisRun,
                                 totalInBank = currentCountForScope(scopeId)
                             )
@@ -398,13 +417,13 @@ class ExamPrepViewModel(
                 )
                 _snackbarMessage.value = when {
                     specialtyScope != null ->
-                        "បានបង្កើតសំណួរ «${specialtyScope.shortNameKh}» +$generatedThisRun (សរុប $finalScopedTotal / ១,០០០)!"
+                        "បានបង្កើតសំណួរ «${specialtyScope.shortNameKh}» +${generatedThisRun.toKhmerNumber()} (សរុប ${finalScopedTotal.toKhmerNumber(withGrouping = true)} / 1,000)!"
                     scopeId == VAULT_SCOPE_ALL_MOH_SPECIALTIES ->
-                        "បានបង្កើតសំណួរឯកទេសសុខាភិបាល +$generatedThisRun (សរុប $finalScopedTotal / $goalTotal)!"
+                        "បានបង្កើតសំណួរឯកទេសសុខាភិបាល +${generatedThisRun.toKhmerNumber()} (សរុប ${finalScopedTotal.toKhmerNumber(withGrouping = true)} / ${goalTotal.toKhmerNumber(withGrouping = true)})!"
                     scopeId == ExamCategory.GENERAL_KNOWLEDGE.id ->
-                        "បានបង្កើតសំណួរវប្បធម៌ទូទៅ និងសង្គម +$generatedThisRun (សរុប $finalScopedTotal / ១,០០០)!"
+                        "បានបង្កើតសំណួរវប្បធម៌ទូទៅ និងសង្គម +${generatedThisRun.toKhmerNumber()} (សរុប ${finalScopedTotal.toKhmerNumber(withGrouping = true)} / 1,000)!"
                     else ->
-                        "បានបង្កើត និងស្តុកទុកសំណួរថ្មី +$generatedThisRun សំណួរ (សរុប $finalScopedTotal / ៥,០០០)!"
+                        "បានបង្កើត និងស្តុកទុកសំណួរថ្មី +${generatedThisRun.toKhmerNumber()} សំណួរ (សរុប ${finalScopedTotal.toKhmerNumber(withGrouping = true)} / 5,000)!"
                 }
             } catch (e: CancellationException) {
                 val finalScopedTotal = currentCountForScope(scopeId)
@@ -472,7 +491,9 @@ class ExamPrepViewModel(
         val fallback = KhmerExamQuestionBank.selectQuestionsForExam(
             categoryId = pending.categoryId,
             requestedCount = pending.questionCount,
-            excludeIds = seenQuestionIds
+            excludeIds = seenQuestionIds,
+            recentConceptKeys = recentConceptKeys,
+            lastRoundIds = lastRoundQuestionIds
         )
         if (fallback.isNotEmpty()) {
             launchSessionWithQuestions(pending, fallback)
@@ -495,7 +516,9 @@ class ExamPrepViewModel(
                 requestedCount = config.questionCount,
                 bookmarkedIds = currentBookmarks,
                 wrongQuestionIds = wrongIds,
-                excludeIds = emptySet()
+                excludeIds = emptySet(),
+                recentConceptKeys = emptySet(),
+                lastRoundIds = lastRoundQuestionIds
             )
             if (reviewQuestions.isEmpty()) {
                 _snackbarMessage.value = when (config.categoryId) {
@@ -509,14 +532,16 @@ class ExamPrepViewModel(
         }
 
         val requested = config.questionCount.coerceIn(1, 50)
-        // 100% offline pre-bundled exam start: prioritize unseen questions first, recycle smoothly if exhausted.
-        if (!KhmerExamQuestionBank.isBundledAssetsLoaded && bundledAssetsInitJob?.isActive == true) {
+        // Wait for bundled 13,000+ asset bank & persisted seen history before picking
+        if (bundledAssetsInitJob?.isActive == true) {
             viewModelScope.launch {
                 bundledAssetsInitJob?.join()
                 val picked = KhmerExamQuestionBank.selectQuestionsForExam(
                     categoryId = config.categoryId,
                     requestedCount = requested,
-                    excludeIds = seenQuestionIds
+                    excludeIds = seenQuestionIds,
+                    recentConceptKeys = recentConceptKeys,
+                    lastRoundIds = lastRoundQuestionIds
                 )
                 if (picked.isNotEmpty()) {
                     launchSessionWithQuestions(config, picked)
@@ -530,7 +555,9 @@ class ExamPrepViewModel(
         val selected = KhmerExamQuestionBank.selectQuestionsForExam(
             categoryId = config.categoryId,
             requestedCount = requested,
-            excludeIds = seenQuestionIds
+            excludeIds = seenQuestionIds,
+            recentConceptKeys = recentConceptKeys,
+            lastRoundIds = lastRoundQuestionIds
         )
         if (selected.isEmpty()) {
             _snackbarMessage.value = "មិនទាន់មានសំណួរសម្រាប់ផ្នែកនេះទេ។"
@@ -544,13 +571,18 @@ class ExamPrepViewModel(
         config: ExamConfig,
         questions: List<ExamQuestion>
     ) {
-        val randomizedQuestions = questions.map(::shuffleQuestionOptions)
+        val sessionRng = Random(System.nanoTime() xor System.currentTimeMillis())
+        val randomizedQuestions = questions
+            .shuffled(sessionRng)
+            .map { shuffleQuestionOptions(it, sessionRng) }
 
-        // Mark the entire selected test batch as seen and persist it so Attempt #2, #3, ... never repeat them
+        lastRoundQuestionIds = randomizedQuestions.mapTo(HashSet()) { it.id }
+
+        // Mark the entire selected test batch as most-recently-seen and persist LRU recency
         if (config.categoryId != ExamCategory.CATEGORY_BOOKMARKS &&
             config.categoryId != ExamCategory.CATEGORY_WRONG_REVIEW
         ) {
-            markQuestionsSeen(randomizedQuestions.map { it.id })
+            markQuestionsSeen(randomizedQuestions)
         }
 
         val adjustedTimeSeconds = if (config.mode == ExamMode.TIMED_EXAM) {
@@ -577,15 +609,13 @@ class ExamPrepViewModel(
         )
         startSessionTimer()
 
-        // Silently prefetch brand-new AI questions in the background while the user answers
-        // so the next round is already stocked with unseen questions with zero wait!
         maybePrefetchNextRoundInBackground(
             categoryId = finalConfig.categoryId,
             desiredReserve = finalConfig.questionCount.coerceAtLeast(PREFETCH_MIN_RESERVE)
         )
     }
 
-    private fun shuffleQuestionOptions(question: ExamQuestion): ExamQuestion {
+    private fun shuffleQuestionOptions(question: ExamQuestion, rng: Random): ExamQuestion {
         val options = question.options
         if (options.size < 2 || question.correctIndex !in options.indices) return question
         val hasPositionalOption = options.any { opt ->
@@ -599,7 +629,7 @@ class ExamPrepViewModel(
         }
         if (hasPositionalOption) return question
 
-        val indexed = options.mapIndexed { idx, text -> idx to text }.shuffled()
+        val indexed = options.mapIndexed { idx, text -> idx to text }.shuffled(rng)
         val newCorrectIndex = indexed.indexOfFirst { it.first == question.correctIndex }
         if (newCorrectIndex == -1) return question
         return question.copy(
@@ -991,6 +1021,7 @@ class ExamPrepViewModel(
         private const val PREFETCH_MIN_RESERVE = 15
         private const val PREFETCH_BATCH_MAX = 10
         private const val VAULT_BATCH_SIZE = 10
+        private const val RECENT_CONCEPT_WINDOW = 160
         const val VAULT_SCOPE_BALANCED_5000 = "VAULT_BALANCED_5000"
         const val VAULT_SCOPE_ALL_MOH_SPECIALTIES = "VAULT_MOH_SPECIALTIES_6000"
         const val PASSING_THRESHOLD_PERCENT = 50

@@ -71,6 +71,7 @@ import com.example.data.model.ExamQuestion
 import com.example.data.model.HealthSpecialty
 import com.example.ui.components.SectionHeaderRow
 import com.example.ui.components.khmerOptionLetter
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.KhmerGold
 import com.example.ui.theme.RoyalNavy
@@ -153,14 +154,14 @@ fun QuestionBankVaultScreen(
                 title = {
                     Column {
                         Text(
-                            text = "ឃ្លាំងសំណួរ-ចម្លើយ ($totalCount)",
+                            text = "ឃ្លាំងសំណួរ-ចម្លើយ (${totalCount.toKhmerNumber(withGrouping = true)})",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត • មិនបាច់ប្រើ API",
+                            text = "មានស្រាប់ 100% ក្រៅអ៊ីនធឺណិត • មិនបាច់ប្រើ API",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -240,7 +241,7 @@ fun QuestionBankVaultScreen(
                                     color = CorrectGreen.copy(alpha = 0.24f)
                                 ) {
                                     Text(
-                                        text = "១០០% រួចរាល់",
+                                        text = "100% រួចរាល់",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = Color(0xFFB7F5C6),
                                         fontWeight = FontWeight.Bold,
@@ -250,7 +251,7 @@ fun QuestionBankVaultScreen(
                             }
 
                             Text(
-                                text = "សរុប $totalCount សំណួរ-ចម្លើយជ្រើសរើស",
+                                text = "សរុប ${totalCount.toKhmerNumber(withGrouping = true)} សំណួរ-ចម្លើយជ្រើសរើស",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -261,9 +262,9 @@ fun QuestionBankVaultScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                VaultStatBadge("មុខងារសាធារណៈ: $mcsCount")
-                                VaultStatBadge("សុខាភិបាល ៧ ឯកទេស: $mohSpecCount")
-                                VaultStatBadge("វប្បធម៌ទូទៅ: $generalCultureCount")
+                                VaultStatBadge("មុខងារសាធារណៈ: ${mcsCount.toKhmerNumber(withGrouping = true)}")
+                                VaultStatBadge("សុខាភិបាល 7 ឯកទេស: ${mohSpecCount.toKhmerNumber(withGrouping = true)}")
+                                VaultStatBadge("វប្បធម៌ទូទៅ: ${generalCultureCount.toKhmerNumber(withGrouping = true)}")
                             }
 
                             Text(
@@ -278,7 +279,7 @@ fun QuestionBankVaultScreen(
                 // 2. Search & Filter All Stored Q&As
                 item {
                     SectionHeaderRow(
-                        title = "អានសំណួរ-ចម្លើយក្នុងឃ្លាំង (${filteredQuestions.size})"
+                        title = "អានសំណួរ-ចម្លើយក្នុងឃ្លាំង (${filteredQuestions.size.toKhmerNumber(withGrouping = true)})"
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
@@ -313,7 +314,7 @@ fun QuestionBankVaultScreen(
                                     selectedFilterId = FILTER_ALL_VAULT
                                     visibleLimit = 40
                                 },
-                                label = { Text("ទាំងអស់ ($totalCount)") },
+                                label = { Text("ទាំងអស់ (${totalCount.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -329,7 +330,7 @@ fun QuestionBankVaultScreen(
                                     selectedFilterId = ministry.id
                                     visibleLimit = 40
                                 },
-                                label = { Text("${ministry.shortNameKh} ($count)") },
+                                label = { Text("${ministry.shortNameKh} (${count.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -345,7 +346,7 @@ fun QuestionBankVaultScreen(
                                     selectedFilterId = specialty.id
                                     visibleLimit = 40
                                 },
-                                label = { Text("សុខាភិបាល•${specialty.shortNameKh} ($count)") },
+                                label = { Text("សុខាភិបាល•${specialty.shortNameKh} (${count.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -361,7 +362,7 @@ fun QuestionBankVaultScreen(
                                     selectedFilterId = cat.id
                                     visibleLimit = 40
                                 },
-                                label = { Text("${cat.shortTitleKh} ($count)") },
+                                label = { Text("${cat.shortTitleKh} (${count.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -402,7 +403,7 @@ fun QuestionBankVaultScreen(
                                 .testTag("vault_load_more_button")
                         ) {
                             Text(
-                                text = "បង្ហាញបន្ថែម ៥០ សំណួរទៀត (${displayedQuestions.size} / ${filteredQuestions.size})",
+                                text = "បង្ហាញបន្ថែម 50 សំណួរទៀត (${displayedQuestions.size.toKhmerNumber(withGrouping = true)} / ${filteredQuestions.size.toKhmerNumber(withGrouping = true)})",
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -466,7 +467,7 @@ private fun VaultQaCard(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                 ) {
                     Text(
-                        text = "#$number • ${question.effectiveShortLabelKh}",
+                        text = "#${number.toKhmerNumber()} • ${question.effectiveShortLabelKh}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,

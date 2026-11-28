@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -64,6 +63,7 @@ import com.example.data.model.NursingEssayTopic
 import com.example.data.model.WrittenEssayEvaluation
 import com.example.data.model.WrittenNursingQuestion
 import com.example.ui.components.WrittenNursingQuestionCard
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.KhmerGoldBright
 import com.example.ui.theme.RoyalNavy
 
@@ -95,7 +95,6 @@ fun WrittenNursingScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedTopicId by rememberSaveable { mutableStateOf<String?>(null) }
     var masteryFilter by rememberSaveable { mutableIntStateOf(0) } // 0 = All, 1 = Unmastered, 2 = Mastered
-    var visibleLimit by rememberSaveable { mutableIntStateOf(30) }
 
     val selectedTopic = selectedTopicId?.let { NursingEssayTopic.fromIdOrNull(it) }
     val totalCount = questions.size
@@ -119,10 +118,6 @@ fun WrittenNursingScreen(
                 item.topic.titleKh.lowercase().contains(qLower)
             matchesTopic && matchesMastery && matchesSearch
         }
-    }
-
-    val displayedQuestions = remember(filteredQuestions, visibleLimit) {
-        filteredQuestions.take(visibleLimit)
     }
 
     Scaffold(
@@ -154,7 +149,7 @@ fun WrittenNursingScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "$totalCount សំណួរស្រាប់ក្រៅអ៊ីនធឺណិត • ស្ទាត់ ${masteredIds.size}",
+                            text = "${totalCount.toKhmerNumber()} សំណួរស្រាប់ក្រៅអ៊ីនធឺណិត • ស្ទាត់ ${masteredIds.size.toKhmerNumber()}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -176,7 +171,7 @@ fun WrittenNursingScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Hero 500-Question Offline Summary Card
+                // Hero 200-Question Offline Summary Card
                 item {
                     val masteryProgress = if (totalCount > 0) {
                         (masteredIds.size.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f)
@@ -224,7 +219,7 @@ fun WrittenNursingScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "សំណួរសរសេរបកស្រាយ • $totalCount / ១០០ (១០០% ក្រៅអ៊ីនធឺណិត)",
+                                            text = "សំណួរសរសេរបកស្រាយ • ${totalCount.toKhmerNumber()} / 200 (100% ក្រៅអ៊ីនធឺណិត)",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = KhmerGoldBright,
                                             fontWeight = FontWeight.Bold
@@ -244,13 +239,13 @@ fun WrittenNursingScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "វឌ្ឍនភាពស្ទាត់ជំនាញ៖ ${masteredIds.size} / $totalCount សំណួរ",
+                                        text = "វឌ្ឍនភាពស្ទាត់ជំនាញ៖ ${masteredIds.size.toKhmerNumber()} / ${totalCount.toKhmerNumber()} សំណួរ",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "${(masteryProgress * 100f).toInt()}%",
+                                        text = "${(masteryProgress * 100f).toInt().toKhmerNumber()}%",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = KhmerGoldBright,
                                         fontWeight = FontWeight.Bold
@@ -268,7 +263,7 @@ fun WrittenNursingScreen(
                                 )
 
                                 Text(
-                                    text = "គ្រប់ ១០០ សំណួរ-ចម្លើយបកស្រាយមានស្រាប់ក្នុងកម្មវិធីទាំងអស់ ដោយមិនចាំបាច់ប្រើ API ឡើយ។ អាចអានចម្លើយគំរូ និងហ្វឹកហាត់សរសេរផ្ទៀងផ្ទាត់ពិន្ទុ (/១០) ក្រៅអ៊ីនធឺណិតបានភ្លាមៗ។",
+                                    text = "គ្រប់ 200 សំណួរ-ចម្លើយបកស្រាយមានស្រាប់ក្នុងកម្មវិធីទាំងអស់ ដោយមិនចាំបាច់ប្រើ API ឡើយ។ អាចអានចម្លើយគំរូ និងហ្វឹកហាត់សរសេរផ្ទៀងផ្ទាត់ពិន្ទុ (/10) ក្រៅអ៊ីនធឺណិតបានភ្លាមៗ។",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.White.copy(alpha = 0.9f)
                                 )
@@ -281,10 +276,7 @@ fun WrittenNursingScreen(
                 item {
                     OutlinedTextField(
                         value = searchQuery,
-                        onValueChange = {
-                            searchQuery = it
-                            visibleLimit = 30
-                        },
+                        onValueChange = { searchQuery = it },
                         placeholder = { Text("ស្វែងរកសំណួរ ឬចម្លើយគិលានុបដ្ឋាកមធ្យម...") },
                         leadingIcon = {
                             Icon(imageVector = Icons.Filled.Search, contentDescription = "ស្វែងរក")
@@ -312,11 +304,8 @@ fun WrittenNursingScreen(
                         item {
                             FilterChip(
                                 selected = selectedTopic == null,
-                                onClick = {
-                                    selectedTopicId = null
-                                    visibleLimit = 30
-                                },
-                                label = { Text("គ្រប់ផ្នែក ៦ ($totalCount)") },
+                                onClick = { selectedTopicId = null },
+                                label = { Text("គ្រប់ផ្នែក 6 (${totalCount.toKhmerNumber()})") },
                                 modifier = Modifier.testTag("written_topic_all")
                             )
                         }
@@ -326,9 +315,8 @@ fun WrittenNursingScreen(
                                 selected = selectedTopic == topic,
                                 onClick = {
                                     selectedTopicId = if (selectedTopic == topic) null else topic.id
-                                    visibleLimit = 30
                                 },
-                                label = { Text("${topic.shortTitleKh} ($count)") },
+                                label = { Text("${topic.shortTitleKh} (${count.toKhmerNumber()})") },
                                 modifier = Modifier.testTag("written_topic_${topic.id.lowercase()}")
                             )
                         }
@@ -343,17 +331,14 @@ fun WrittenNursingScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val tabs = listOf(
-                            0 to "ទាំងអស់ (${filteredQuestions.size})",
+                            0 to "ទាំងអស់ (${filteredQuestions.size.toKhmerNumber()})",
                             1 to "មិនទាន់ស្ទាត់",
-                            2 to "ស្ទាត់ហើយ (${masteredIds.size})"
+                            2 to "ស្ទាត់ហើយ (${masteredIds.size.toKhmerNumber()})"
                         )
                         tabs.forEach { (idx, label) ->
                             FilterChip(
                                 selected = masteryFilter == idx,
-                                onClick = {
-                                    masteryFilter = idx
-                                    visibleLimit = 30
-                                },
+                                onClick = { masteryFilter = idx },
                                 label = { Text(label, maxLines = 1) },
                                 modifier = Modifier.testTag("written_mastery_filter_$idx")
                             )
@@ -362,7 +347,7 @@ fun WrittenNursingScreen(
                 }
 
                 // Empty State
-                if (displayedQuestions.isEmpty()) {
+                if (filteredQuestions.isEmpty()) {
                     item {
                         Card(
                             shape = RoundedCornerShape(16.dp),
@@ -391,7 +376,7 @@ fun WrittenNursingScreen(
                     }
                 } else {
                     itemsIndexed(
-                        items = displayedQuestions,
+                        items = filteredQuestions,
                         key = { _, q -> q.id }
                     ) { index, question ->
                         WrittenNursingQuestionCard(
@@ -403,24 +388,6 @@ fun WrittenNursingScreen(
                             onToggleMastered = { onToggleMastered(question.id) },
                             onEvaluateAnswer = { draft -> onEvaluateAnswer(question, draft) }
                         )
-                    }
-
-                    if (filteredQuestions.size > displayedQuestions.size) {
-                        item {
-                            OutlinedButton(
-                                onClick = { visibleLimit += 30 },
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .testTag("written_load_more_button")
-                            ) {
-                                Text(
-                                    text = "បង្ហាញបន្ថែម (${displayedQuestions.size} / ${filteredQuestions.size} សំណួរ)",
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
                     }
                 }
 

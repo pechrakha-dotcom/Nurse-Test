@@ -12,26 +12,43 @@ import com.example.data.model.NursingEssayTopic
 import com.example.data.model.QuestionDifficulty
 import com.example.data.model.WrittenNursingQuestion
 import java.io.BufferedInputStream
+import java.io.InputStream
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 import java.util.zip.GZIPInputStream
 
 /**
  * Streams pre-bundled compressed Khmer question banks from `assets/questionbank/`
- * so all 13,500+ MCQ & written nursing questions are immediately available 100% offline
+ * so all 13,200+ MCQ & written nursing questions are immediately available 100% offline
  * with zero runtime API/AI calls required.
+ *
+ * Uses the `.qbank` extension (instead of `.gz`) so Android's AAPT2 does not strip
+ * the `.gz` extension or auto-decompress the files during APK packaging.
  */
 object BundledAssetQuestionLoader {
 
     private const val TAG = "BundledAssetLoader"
 
     private val MCQ_ASSET_FILES = listOf(
-        "questionbank/mcs_5000.json.gz",
-        "questionbank/moh_specialties_7000.json.gz",
-        "questionbank/general_knowledge_1000.json.gz"
+        "questionbank/mcs_5000.qbank",
+        "questionbank/moh_specialties_7000.qbank",
+        "questionbank/general_knowledge_1000.qbank"
     )
 
-    private const val WRITTEN_NURSING_ASSET_FILE = "questionbank/written_nursing_100.json.gz"
+    private const val WRITTEN_NURSING_ASSET_FILE = "questionbank/written_nursing_200.qbank"
+
+    private fun openJsonStream(raw: InputStream): InputStream {
+        val buffered = BufferedInputStream(raw, 16 * 1024)
+        buffered.mark(2)
+        val b1 = buffered.read()
+        val b2 = buffered.read()
+        buffered.reset()
+        return if (b1 == 0x1f && b2 == 0x8b) {
+            GZIPInputStream(buffered, 16 * 1024)
+        } else {
+            buffered
+        }
+    }
 
     fun loadBundledMcqQuestions(context: Context): List<ExamQuestion> {
         val result = ArrayList<ExamQuestion>(13000)
@@ -39,8 +56,8 @@ object BundledAssetQuestionLoader {
         for (assetPath in MCQ_ASSET_FILES) {
             try {
                 appContext.assets.open(assetPath).use { raw ->
-                    GZIPInputStream(BufferedInputStream(raw, 16 * 1024)).use { gz ->
-                        JsonReader(InputStreamReader(gz, StandardCharsets.UTF_8)).use { reader ->
+                    openJsonStream(raw).use { jsonStream ->
+                        JsonReader(InputStreamReader(jsonStream, StandardCharsets.UTF_8)).use { reader ->
                             reader.beginArray()
                             while (reader.hasNext()) {
                                 readMcqObject(reader)?.let { result.add(it) }
@@ -57,12 +74,12 @@ object BundledAssetQuestionLoader {
     }
 
     fun loadBundledWrittenNursingQuestions(context: Context): List<WrittenNursingQuestion> {
-        val result = ArrayList<WrittenNursingQuestion>(100)
+        val result = ArrayList<WrittenNursingQuestion>(200)
         val appContext = context.applicationContext
         try {
             appContext.assets.open(WRITTEN_NURSING_ASSET_FILE).use { raw ->
-                GZIPInputStream(BufferedInputStream(raw, 16 * 1024)).use { gz ->
-                    JsonReader(InputStreamReader(gz, StandardCharsets.UTF_8)).use { reader ->
+                openJsonStream(raw).use { jsonStream ->
+                    JsonReader(InputStreamReader(jsonStream, StandardCharsets.UTF_8)).use { reader ->
                         reader.beginArray()
                         while (reader.hasNext()) {
                             readWrittenNursingObject(reader)?.let { result.add(it) }

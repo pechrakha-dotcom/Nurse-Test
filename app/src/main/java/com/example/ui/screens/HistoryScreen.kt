@@ -65,6 +65,7 @@ import com.example.ui.components.SectionHeaderRow
 import com.example.ui.components.categoryAccentColor
 import com.example.ui.components.formatDurationReadableKh
 import com.example.ui.components.formatTimestampDate
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.CorrectGreenContainer
 import com.example.ui.theme.OnCorrectGreenContainer
@@ -247,19 +248,19 @@ fun HistoryScreen(
                         ) {
                             AnalyticsBox(
                                 label = "ពិន្ទុខ្ពស់បំផុត",
-                                value = "$bestScore%",
+                                value = "${bestScore.toKhmerNumber()}%",
                                 accent = CorrectGreen,
                                 modifier = Modifier.weight(1f)
                             )
                             AnalyticsBox(
                                 label = "មធ្យមភាគ",
-                                value = "$avgScore%",
+                                value = "${avgScore.toKhmerNumber()}%",
                                 accent = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f)
                             )
                             AnalyticsBox(
                                 label = "អត្រាជាប់",
-                                value = "$passRate%",
+                                value = "${passRate.toKhmerNumber()}%",
                                 accent = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.weight(1f)
                             )
@@ -296,7 +297,7 @@ fun HistoryScreen(
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
-                                                    text = if (stat.averageScore != null) "$score%" else "—",
+                                                    text = if (stat.averageScore != null) "${score.toKhmerNumber()}%" else "—",
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -320,7 +321,7 @@ fun HistoryScreen(
 
                     // Attempts History List
                     item {
-                        SectionHeaderRow(title = "ប្រវត្តិប្រឡងសាកល្បង ($total)")
+                        SectionHeaderRow(title = "ប្រវត្តិប្រឡងសាកល្បង (${total.toKhmerNumber()})")
                     }
 
                     if (attempts.isEmpty()) {
@@ -501,7 +502,7 @@ private fun AttemptHistoryCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "${attempt.scorePercent}%",
+                        text = "${attempt.scorePercent.toKhmerNumber()}%",
                         style = MaterialTheme.typography.titleSmall,
                         color = if (attempt.passed) OnCorrectGreenContainer else OnWrongRedContainer,
                         fontWeight = FontWeight.Bold
@@ -516,7 +517,7 @@ private fun AttemptHistoryCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "ត្រូវ ${attempt.correctCount}/${attempt.totalQuestions} • ${if (mode == ExamMode.TIMED_EXAM) "ប្រឡងកំណត់ម៉ោង" else "ហ្វឹកហាត់"} • ${formatDurationReadableKh(attempt.durationSeconds)}",
+                    text = "ត្រូវ ${attempt.correctCount.toKhmerNumber()}/${attempt.totalQuestions.toKhmerNumber()} • ${if (mode == ExamMode.TIMED_EXAM) "ប្រឡងកំណត់ម៉ោង" else "ហ្វឹកហាត់"} • ${formatDurationReadableKh(attempt.durationSeconds)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

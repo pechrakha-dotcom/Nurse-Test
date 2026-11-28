@@ -72,6 +72,7 @@ import com.example.ui.components.healthSpecialtyAccentColor
 import com.example.ui.components.healthSpecialtyIcon
 import com.example.ui.components.ministryAccentColor
 import com.example.ui.components.ministryIcon
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreenContainer
 import com.example.ui.theme.KhmerGold
 import com.example.ui.theme.OnCorrectGreenContainer
@@ -233,11 +234,11 @@ fun MinistryDetailScreen(
                     }
                 }
 
-                // Associate Nurse (គិលានុបដ្ឋាកមធ្យម) 100 Written Essay Q&A Featured Card
+                // Associate Nurse (គិលានុបដ្ឋាកមធ្យម) 200 Written Essay Q&A Featured Card
                 if (ministry == CambodiaMinistry.MOH) {
                     item {
                         val writtenAccent = Color(0xFF0E6F6C)
-                        val writtenRatio = (writtenNursingCount / 100f).coerceIn(0f, 1f)
+                        val writtenRatio = (writtenNursingCount / 200f).coerceIn(0f, 1f)
                         Card(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -274,13 +275,13 @@ fun MinistryDetailScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ (១០០ សំណួរ)",
+                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ (200 សំណួរ)",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = writtenAccent,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ១០០)",
+                                            text = "ជំនាញគិលានុបដ្ឋាកមធ្យម (${writtenNursingCount.toKhmerNumber()} / 200)",
                                             style = MaterialTheme.typography.titleSmall,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
@@ -294,7 +295,7 @@ fun MinistryDetailScreen(
                                     )
                                 }
                                 Text(
-                                    text = "មានស្រាប់គ្រប់ ១០០ សំណួរសរសេរបកស្រាយគិលានុបដ្ឋាកមធ្យម ៦ ផ្នែក មានចម្លើយគំរូ ចំណុចស្នូល និងពិនិត្យពិន្ទុ (/១០) ក្រៅអ៊ីនធឺណិត។",
+                                    text = "មានស្រាប់គ្រប់ 200 សំណួរសរសេរបកស្រាយគិលានុបដ្ឋាកមធ្យម 6 ផ្នែក មានចម្លើយគំរូ ចំណុចស្នូល និងពិនិត្យពិន្ទុ (/10) ក្រៅអ៊ីនធឺណិត។",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -318,14 +319,14 @@ fun MinistryDetailScreen(
                     val totalMohSpecGoal = healthSpecialtyStats.sumOf { it.specialty.targetQuestionsCount }
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            SectionHeaderRow(title = "ផ្នែកឯកទេសក្រសួងសុខាភិបាល (${healthSpecialtyStats.size} ឯកទេស)")
+                            SectionHeaderRow(title = "ផ្នែកឯកទេសក្រសួងសុខាភិបាល (${healthSpecialtyStats.size.toKhmerNumber()} ឯកទេស)")
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = accent.copy(alpha = 0.12f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "រៀបចំដាច់ដោយឡែកតាមជំនាញនីមួយៗ មិនលាយឡំ — គោលដៅ ១,០០០ សំណួរ/ឯកទេស (សរុបបច្ចុប្បន្ន $totalMohSpecCount / $totalMohSpecGoal សំណួរ)។",
+                                    text = "រៀបចំដាច់ដោយឡែកតាមជំនាញនីមួយៗ មិនលាយឡំ — គោលដៅ 1,000 សំណួរ/ឯកទេស (សរុបបច្ចុប្បន្ន ${totalMohSpecCount.toKhmerNumber(withGrouping = true)} / ${totalMohSpecGoal.toKhmerNumber(withGrouping = true)} សំណួរ)។",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = accent,
                                     fontWeight = FontWeight.SemiBold,
@@ -364,7 +365,7 @@ fun MinistryDetailScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "សំណួរឯកទេសសុទ្ធរបស់${ministry.shortNameKh} មានស្រាប់ $specializedCount សំណួរក្រៅអ៊ីនធឺណិត (មិនលាយឡំជាមួយក្រសួងផ្សេង និងមិនបាច់ប្រើ API ឡើយ)។ រាល់ពេលចូលឆ្លើយ កម្មវិធីនឹងជ្រើសតែសំណួរថ្មីមិនទាន់ធ្លាប់ឆ្លើយជាមុន។",
+                                text = "សំណួរឯកទេសសុទ្ធរបស់${ministry.shortNameKh} មានស្រាប់ ${specializedCount.toKhmerNumber(withGrouping = true)} សំណួរក្រៅអ៊ីនធឺណិត (មិនលាយឡំជាមួយក្រសួងផ្សេង និងមិនបាច់ប្រើ API ឡើយ)។ រាល់ពេលចូលឆ្លើយ កម្មវិធីនឹងជ្រើសតែសំណួរថ្មីមិនទាន់ធ្លាប់ឆ្លើយជាមុន។",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -392,7 +393,7 @@ fun MinistryDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "ប្រឡងកំណត់ម៉ោងសំណួរថ្មី (១០ សំណួរ • ១០ នាទី)",
+                                    text = "ប្រឡងកំណត់ម៉ោងសំណួរថ្មី (10 សំណួរ • 10 នាទី)",
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -424,7 +425,7 @@ fun MinistryDetailScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("ហ្វឹកហាត់ថ្មី (១០)")
+                                    Text("ហ្វឹកហាត់ថ្មី (10)")
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -449,7 +450,7 @@ fun MinistryDetailScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("ប្រឡងវែង (២០)")
+                                    Text("ប្រឡងវែង (20)")
                                 }
                             }
                         }
@@ -547,7 +548,7 @@ fun MinistryDetailScreen(
                 // Recent Attempts for this Ministry
                 if (ministryAttempts.isNotEmpty()) {
                     item {
-                        SectionHeaderRow(title = "ប្រវត្តិតេស្តរបស់អ្នកសម្រាប់ក្រសួងនេះ (${ministryAttempts.size})")
+                        SectionHeaderRow(title = "ប្រវត្តិតេស្តរបស់អ្នកសម្រាប់ក្រសួងនេះ (${ministryAttempts.size.toKhmerNumber()})")
                         Spacer(modifier = Modifier.height(8.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ministryAttempts.take(5).forEach { attempt ->
@@ -564,7 +565,7 @@ fun MinistryDetailScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "ត្រូវ ${attempt.correctCount}/${attempt.totalQuestions} សំណួរ • ${ExamCategory.shortNameForId(attempt.categoryId)}",
+                                                text = "ត្រូវ ${attempt.correctCount.toKhmerNumber()}/${attempt.totalQuestions.toKhmerNumber()} សំណួរ • ${ExamCategory.shortNameForId(attempt.categoryId)}",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 maxLines = 1,
@@ -581,7 +582,7 @@ fun MinistryDetailScreen(
                                             color = if (attempt.passed) CorrectGreenContainer else WrongRedContainer
                                         ) {
                                             Text(
-                                                text = "${attempt.scorePercent}%",
+                                                text = "${attempt.scorePercent.toKhmerNumber()}%",
                                                 style = MaterialTheme.typography.labelLarge,
                                                 color = if (attempt.passed) OnCorrectGreenContainer else OnWrongRedContainer,
                                                 fontWeight = FontWeight.Bold,
@@ -661,7 +662,7 @@ private fun HealthSpecialtyTrackCard(
                         }
                         if (stat.attemptsCount > 0 && stat.averageScore != null) {
                             Text(
-                                text = "មធ្យម ${stat.averageScore}% (${stat.attemptsCount} ដង)",
+                                text = "មធ្យម ${stat.averageScore.toKhmerNumber()}% (${stat.attemptsCount.toKhmerNumber()} ដង)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -690,13 +691,13 @@ private fun HealthSpecialtyTrackCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ឃ្លាំងសំណួរឯកទេស៖ ${stat.questionsInBankCount} / ១,០០០ សំណួរ",
+                        text = "ឃ្លាំងសំណួរឯកទេស៖ ${stat.questionsInBankCount.toKhmerNumber(withGrouping = true)} / 1,000 សំណួរ",
                         style = MaterialTheme.typography.labelMedium,
                         color = specAccent,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${(ratio * 100f).toInt()}%",
+                        text = "${(ratio * 100f).toInt().toKhmerNumber()}%",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
@@ -736,7 +737,7 @@ private fun HealthSpecialtyTrackCard(
                         .testTag("moh_spec_practice_${specialty.code.lowercase()}")
                 ) {
                     Text(
-                        text = "ហ្វឹកហាត់ (១០)",
+                        text = "ហ្វឹកហាត់ (10)",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelLarge,
@@ -764,7 +765,7 @@ private fun HealthSpecialtyTrackCard(
                         .testTag("moh_spec_timed_${specialty.code.lowercase()}")
                 ) {
                     Text(
-                        text = "ប្រឡង (១០)",
+                        text = "ប្រឡង (10)",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelLarge,

@@ -60,6 +60,7 @@ import com.example.data.model.ExamMode
 import com.example.data.model.HealthSpecialty
 import com.example.data.questionbank.KhmerExamQuestionBank
 import com.example.ui.components.SectionHeaderRow
+import com.example.ui.components.toKhmerNumber
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -126,74 +127,16 @@ fun ExamHubScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "ជ្រើសរើសតាមផ្នែកក្រសួង ឬមុខវិជ្ជាស្នូលដាច់ដោយឡែកពីគ្នា មិនលាយឡំ (ធនាគារសរុប $totalQuestionsCount សំណួរ)។",
+                        text = "ជ្រើសរើសតាមផ្នែកក្រសួង ឬមុខវិជ្ជាស្នូលដាច់ដោយឡែកពីគ្នា មិនលាយឡំ (ធនាគារសរុប ${totalQuestionsCount.toKhmerNumber(withGrouping = true)} សំណួរ)។",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            // 5,000 Q&A Bank Vault Card
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClick = onOpenQuestionVault)
-                        .testTag("exam_hub_open_vault_card")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.LibraryBooks,
-                                contentDescription = "ឃ្លាំងសំណួរ ៥,០០០",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier
-                                    .padding(10.dp)
-                                    .size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ឃ្លាំងសំណួរ-ចម្លើយស្រាប់ ($totalQuestionsCount សំណួរ)",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត • អាន និងស្វែងរកសំណួរ-ចម្លើយទាំងអស់ដោយមិនបាច់ប្រើ API",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "បើកឃ្លាំងសំណួរ",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-
             // 1. Clean Track Selector: Ministry vs Core Subjects
             item {
-                SectionHeaderRow(title = "១. ជ្រើសរើសផ្នែកវិញ្ញាសា")
+                SectionHeaderRow(title = "1. ជ្រើសរើសផ្នែកវិញ្ញាសា")
                 Spacer(modifier = Modifier.height(10.dp))
                 SingleChoiceSegmentedButtonRow(
                     modifier = Modifier
@@ -210,7 +153,7 @@ fun ExamHubScreen(
                         modifier = Modifier.testTag("exam_hub_track_ministries")
                     ) {
                         Text(
-                            text = "តាមផ្នែកក្រសួង (២)",
+                            text = "តាមផ្នែកក្រសួង (2)",
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -226,7 +169,7 @@ fun ExamHubScreen(
                         modifier = Modifier.testTag("exam_hub_track_core")
                     ) {
                         Text(
-                            text = "មុខវិជ្ជាស្នូល (៦)",
+                            text = "មុខវិជ្ជាស្នូល (6)",
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -253,7 +196,7 @@ fun ExamHubScreen(
                                     }
                                     selectedQuestionCount = 10
                                 },
-                                label = { Text("${ministry.shortNameKh} ($minCount)") },
+                                label = { Text("${ministry.shortNameKh} (${minCount.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -280,7 +223,7 @@ fun ExamHubScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "ជ្រើសរើសឯកទេសក្រសួងសុខាភិបាល (១,០០០ សំណួរ/ឯកទេស)",
+                                    text = "ជ្រើសរើសឯកទេសក្រសួងសុខាភិបាល (1,000 សំណួរ/ឯកទេស)",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -293,7 +236,7 @@ fun ExamHubScreen(
                                         selected = selectedHealthSpecialtyId == null,
                                         onClick = { selectedHealthSpecialtyId = null },
                                         label = {
-                                            Text("សុខាភិបាលទូទៅ (${KhmerExamQuestionBank.countByMinistry(CambodiaMinistry.MOH)})")
+                                            Text("សុខាភិបាលទូទៅ (${KhmerExamQuestionBank.countByMinistry(CambodiaMinistry.MOH).toKhmerNumber(withGrouping = true)})")
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -306,7 +249,7 @@ fun ExamHubScreen(
                                         FilterChip(
                                             selected = selectedHealthSpecialtyId == specialty.id,
                                             onClick = { selectedHealthSpecialtyId = specialty.id },
-                                            label = { Text("${specialty.shortNameKh} ($specCount/1000)") },
+                                            label = { Text("${specialty.shortNameKh} (${specCount.toKhmerNumber(withGrouping = true)}/1,000)") },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
                                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -330,7 +273,7 @@ fun ExamHubScreen(
                                 selectedCoreCategoryId = ExamCategory.CATEGORY_ALL
                                 selectedQuestionCount = 20
                             },
-                            label = { Text("ចម្រុះមុខវិជ្ជាស្នូល (${KhmerExamQuestionBank.generalQuestions.size})") },
+                            label = { Text("ចម្រុះគ្រប់ផ្នែកទាំងអស់ (${KhmerExamQuestionBank.allQuestions.size.toKhmerNumber(withGrouping = true)})") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -345,7 +288,7 @@ fun ExamHubScreen(
                                     selectedCoreCategoryId = cat.id
                                     selectedQuestionCount = 10
                                 },
-                                label = { Text("${cat.shortTitleKh} ($catCount)") },
+                                label = { Text("${cat.shortTitleKh} (${catCount.toKhmerNumber(withGrouping = true)})") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -359,13 +302,13 @@ fun ExamHubScreen(
 
             // 2. Mode Selection
             item {
-                SectionHeaderRow(title = "២. ជ្រើសរើសរបៀបតេស្ត")
+                SectionHeaderRow(title = "2. ជ្រើសរើសរបៀបតេស្ត")
                 Spacer(modifier = Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ModeSelectionCard(
                         icon = Icons.Filled.Timer,
                         title = "ប្រឡងដូចពិត (កំណត់ម៉ោង)",
-                        description = "លាក់ចម្លើយរហូតដល់បញ្ជូនវិញ្ញាសា មាននាឡិការាប់ថយក្រោយ និងគណនាពិន្ទុជាប់/ធ្លាក់ (≥៥០%)។",
+                        description = "លាក់ចម្លើយរហូតដល់បញ្ជូនវិញ្ញាសា មាននាឡិការាប់ថយក្រោយ និងគណនាពិន្ទុជាប់/ធ្លាក់ (≥50%)។",
                         selected = selectedMode == ExamMode.TIMED_EXAM,
                         testTagName = "mode_timed_exam_card",
                         onClick = { selectedModeId = ExamMode.TIMED_EXAM.id }
@@ -383,7 +326,7 @@ fun ExamHubScreen(
 
             // 3. Question Count Selection
             item {
-                SectionHeaderRow(title = "៣. ចំនួនសំណួរ (សុទ្ធក្នុងផ្នែកនេះ)")
+                SectionHeaderRow(title = "3. ចំនួនសំណួរ (សុទ្ធក្នុងផ្នែកនេះ)")
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -415,7 +358,7 @@ fun ExamHubScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "$count សំណួរ",
+                                    text = "${count.toKhmerNumber()} សំណួរ",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.onPrimary
@@ -453,7 +396,7 @@ fun ExamHubScreen(
                         Text(
                             text = when {
                                 selectedHealthSpecialty != null ->
-                                    "• ឯកទេសសុខាភិបាល៖ ${selectedHealthSpecialty.nameKh} (សុទ្ធតាមឯកទេស • គោលដៅ ១,០០០)"
+                                    "• ឯកទេសសុខាភិបាល៖ ${selectedHealthSpecialty.nameKh} (សុទ្ធតាមឯកទេស • គោលដៅ 1,000)"
                                 selectedMinistry != null ->
                                     "• ក្រសួង៖ ${selectedMinistry.nameKh} (សំណួរឯកទេសសុទ្ធ)"
                                 else ->
@@ -469,15 +412,15 @@ fun ExamHubScreen(
                         )
                         Text(
                             text = if (selectedMode == ExamMode.TIMED_EXAM) {
-                                "• ចំនួន $effectiveCount សំណួរ • រយៈពេលកំណត់ $estimatedMinutes នាទី"
+                                "• ចំនួន ${effectiveCount.toKhmerNumber()} សំណួរ • រយៈពេលកំណត់ ${estimatedMinutes.toKhmerNumber()} នាទី"
                             } else {
-                                "• ចំនួន $effectiveCount សំណួរ • គ្មានការកំណត់ម៉ោង"
+                                "• ចំនួន ${effectiveCount.toKhmerNumber()} សំណួរ • គ្មានការកំណត់ម៉ោង"
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "• សំណួរថ្មីសុទ្ធ មិនចេញដដែលៗ • មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត មិនបាច់ប្រើ API",
+                            text = "• សំណួរថ្មីសុទ្ធ មិនចេញដដែលៗ • មានស្រាប់ 100% ក្រៅអ៊ីនធឺណិត មិនបាច់ប្រើ API",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
                         )

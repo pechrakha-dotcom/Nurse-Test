@@ -55,6 +55,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SectionHeaderRow
 import com.example.ui.components.ministryAccentColor
 import com.example.ui.components.ministryIcon
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.KhmerGold
 
@@ -96,7 +97,7 @@ fun MinistriesScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "ត្រៀមប្រឡងតាមក្រសួងទាំង ២",
+                        text = "ត្រៀមប្រឡងតាមក្រសួងទាំង 2",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold
@@ -209,7 +210,7 @@ fun MinistriesScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("តេស្តសំណួរថ្មី ($roundSize សំណួរ)")
+                                Text("តេស្តសំណួរថ្មី (${roundSize.toKhmerNumber()} សំណួរ)")
                             }
                         }
                     }
@@ -217,7 +218,7 @@ fun MinistriesScreen(
             }
 
             item {
-                SectionHeaderRow(title = "បញ្ជីក្រសួង (${filteredStats.size})")
+                SectionHeaderRow(title = "បញ្ជីក្រសួង (${filteredStats.size.toKhmerNumber()})")
             }
 
             if (filteredStats.isEmpty()) {
@@ -351,12 +352,12 @@ private fun MinistryDirectoryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "វិញ្ញាសាឯកទេស ${stat.specializedQuestionsCount} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount} ដង",
+                    text = "វិញ្ញាសាឯកទេស ${stat.specializedQuestionsCount.toKhmerNumber(withGrouping = true)} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount.toKhmerNumber()} ដង",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore}%" else "ចូលមើល និងធ្វើតេស្ត",
+                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore.toKhmerNumber()}%" else "ចូលមើល និងធ្វើតេស្ត",
                     style = MaterialTheme.typography.labelMedium,
                     color = if ((stat.averageScore ?: 0) >= 50) CorrectGreen else accent,
                     fontWeight = FontWeight.SemiBold

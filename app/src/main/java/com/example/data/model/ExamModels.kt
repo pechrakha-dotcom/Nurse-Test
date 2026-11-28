@@ -40,7 +40,7 @@ enum class ExamCategory(
         id = "DIGITAL_GOV",
         titleKh = "បច្ចេកវិទ្យា និងរដ្ឋាភិបាលឌីជីថល",
         shortTitleKh = "ឌីជីថល",
-        subtitleKh = "រដ្ឋាភិបាលឌីជីថល ២០២២–២០៣៥ • Verify.gov.kh"
+        subtitleKh = "រដ្ឋាភិបាលឌីជីថល 2022–2035 • Verify.gov.kh"
     ),
     ENGLISH(
         id = "ENGLISH",

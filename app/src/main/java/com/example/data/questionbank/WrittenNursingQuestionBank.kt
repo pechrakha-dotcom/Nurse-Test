@@ -5,10 +5,37 @@ import com.example.data.model.WrittenNursingQuestion
 
 object WrittenNursingQuestionBank {
 
+    private fun String.khmerToEnglishDigits(): String {
+        var found = false
+        for (ch in this) {
+            if (ch in '០'..'៩') {
+                found = true
+                break
+            }
+        }
+        if (!found) return this
+        val sb = StringBuilder(length)
+        for (ch in this) {
+            if (ch in '០'..'៩') {
+                sb.append(('0'.code + (ch.code - '០'.code)).toChar())
+            } else {
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun WrittenNursingQuestion.withEnglishDigits(): WrittenNursingQuestion = copy(
+        question = question.khmerToEnglishDigits(),
+        modelAnswer = modelAnswer.khmerToEnglishDigits(),
+        keyPoints = keyPoints.map { it.khmerToEnglishDigits() },
+        reference = reference.khmerToEnglishDigits()
+    )
+
     private val bundledQuestions: List<WrittenNursingQuestion> = buildList {
         addAll(WrittenNursingQuestionBankPart1.part1Questions)
         addAll(WrittenNursingQuestionBankPart2.part2Questions)
-    }
+    }.map { it.withEnglishDigits() }
 
     @Volatile
     private var bundledAssetQuestions: List<WrittenNursingQuestion> = emptyList()
@@ -32,7 +59,7 @@ object WrittenNursingQuestionBank {
     @Synchronized
     fun registerBundledAssetQuestions(questions: List<WrittenNursingQuestion>) {
         if (isBundledAssetsLoaded || questions.isEmpty()) return
-        bundledAssetQuestions = questions
+        bundledAssetQuestions = questions.map { it.withEnglishDigits() }
         isBundledAssetsLoaded = true
         _allQuestions = (bundledQuestions + bundledAssetQuestions + dynamicQuestions).distinctBy { it.id }
     }
@@ -40,7 +67,7 @@ object WrittenNursingQuestionBank {
     @Synchronized
     fun registerDynamicQuestions(questions: List<WrittenNursingQuestion>) {
         if (questions.isEmpty()) return
-        val mergedDynamic = (dynamicQuestions + questions).distinctBy { it.id }
+        val mergedDynamic = (dynamicQuestions + questions.map { it.withEnglishDigits() }).distinctBy { it.id }
         dynamicQuestions = mergedDynamic
         _allQuestions = (bundledQuestions + bundledAssetQuestions + mergedDynamic).distinctBy { it.id }
     }

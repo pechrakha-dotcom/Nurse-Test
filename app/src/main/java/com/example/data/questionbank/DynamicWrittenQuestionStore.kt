@@ -10,7 +10,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Atomic on-device JSON store persisting up to 500 Associate Nurse written/essay Q&As
+ * Atomic on-device JSON store persisting Associate Nurse written/essay Q&As (200 pre-bundled)
  * and the candidate's mastered question IDs.
  */
 class DynamicWrittenQuestionStore(context: Context) {
@@ -157,7 +157,7 @@ class DynamicWrittenQuestionStore(context: Context) {
         private const val TAG = "WrittenNursingStore"
         private const val BANK_FILE_NAME = "written_nursing_500_v1.json"
         private const val MASTERED_FILE_NAME = "written_nursing_mastered_v1.json"
-        const val GOAL_WRITTEN_NURSING = 100
-        const val MAX_STORED_WRITTEN_QUESTIONS = 200
+        const val GOAL_WRITTEN_NURSING = 200
+        const val MAX_STORED_WRITTEN_QUESTIONS = 250
     }
 }

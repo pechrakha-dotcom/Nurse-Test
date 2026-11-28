@@ -11,7 +11,7 @@
     <string name="auth_welcome_subtitle">ហ្វឹកហាត់សំណួរ-ចម្លើយស្តង់ដារ តាមមុខវិជ្ជាជំនាញ ជាមួយការកំណត់ម៉ោងប្រឡងពិត និងការពន្យល់លម្អិតជាភាសាខ្មែរ។</string>
     <string name="auth_sign_in_google">ចូលប្រើប្រាស់ជាមួយ Google</string>
     <string name="auth_signing_in">កំពុងភ្ជាប់គណនី…</string>
-    <string name="auth_feature_mock">តេស្តសាកល្បង ៦០ សំណួរ ចែកជា ៦ មុខវិជ្ជាគោល</string>
+    <string name="auth_feature_mock">តេស្តសាកល្បង 60 សំណួរ ចែកជា 6 មុខវិជ្ជាគោល</string>
     <string name="auth_feature_explain">បកស្រាយចម្លើយលម្អិត ផ្អែកលើច្បាប់ និងគោលនយោបាយកម្ពុជា</string>
     <string name="auth_feature_cloud">រក្សាទុកពិន្ទុ ប្រវត្តិប្រឡង និងសំណួរចំណាំលើ Cloud</string>
     <string name="sign_out">ចាកចេញពីគណនី</string>

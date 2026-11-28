@@ -88,7 +88,7 @@ fun AutoFreshQuestionsDialog(
                         )
                         if (generationState is AiGenerationState.Generating) {
                             Text(
-                                text = "${generationState.labelKh} • ${generationState.generatedCount}/${generationState.targetCount} សំណួរថ្មី",
+                                text = "${generationState.labelKh} • ${generationState.generatedCount.toKhmerNumber()}/${generationState.targetCount.toKhmerNumber()} សំណួរថ្មី",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -81,6 +81,7 @@ import com.example.ui.components.categoryAccentColor
 import com.example.ui.components.categoryIcon
 import com.example.ui.components.ministryAccentColor
 import com.example.ui.components.ministryIcon
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.KhmerGold
 import com.example.ui.theme.KhmerGoldBright
@@ -262,7 +263,7 @@ fun HomeScreen(
                                     )
                                 }
                                 Text(
-                                    text = if (attempts.isEmpty()) "ត្រៀមខ្លួនចាប់ផ្តើម" else "មធ្យមភាគ $avgScore%",
+                                    text = if (attempts.isEmpty()) "ត្រៀមខ្លួនចាប់ផ្តើម" else "មធ្យមភាគ ${avgScore.toKhmerNumber()}%",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = Color.White
                                 )
@@ -272,7 +273,7 @@ fun HomeScreen(
                                 text = if (targetMinistry != null) {
                                     targetMinistry.nameKh
                                 } else {
-                                    "វិញ្ញាសាត្រៀមប្រឡងតាមផ្នែកក្រសួងទាំង ២"
+                                    "វិញ្ញាសាត្រៀមប្រឡងតាមផ្នែកក្រសួងទាំង 2"
                                 },
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color.White,
@@ -285,17 +286,12 @@ fun HomeScreen(
                             ) {
                                 HeroStatChip(
                                     label = "ធ្លាប់ប្រឡង",
-                                    value = "${attempts.size} ដង",
+                                    value = "${attempts.size.toKhmerNumber()} ដង",
                                     modifier = Modifier.weight(1f)
                                 )
                                 HeroStatChip(
                                     label = "ប្រឡងជាប់",
-                                    value = "$passedCount ដង",
-                                    modifier = Modifier.weight(1f)
-                                )
-                                HeroStatChip(
-                                    label = "សំណួរសរុប",
-                                    value = "$totalQuestionsCount សំណួរ",
+                                    value = "${passedCount.toKhmerNumber()} ដង",
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -330,7 +326,7 @@ fun HomeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "ធ្វើតេស្ត${targetMinistry.shortNameKh} ($roundSize សំណួរថ្មី)",
+                                        text = "ធ្វើតេស្ត${targetMinistry.shortNameKh} (${roundSize.toKhmerNumber()} សំណួរថ្មី)",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -378,80 +374,6 @@ fun HomeScreen(
                 }
             }
 
-            // Pre-bundled Offline Q&A Bank Vault Quick Access Card
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(1.dp, KhmerGold.copy(alpha = 0.55f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClick = onOpenQuestionVault)
-                        .testTag("home_open_vault_card")
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = KhmerGold.copy(alpha = 0.16f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.LibraryBooks,
-                                    contentDescription = "ឃ្លាំងសំណួរ-ចម្លើយ",
-                                    tint = KhmerGold,
-                                    modifier = Modifier
-                                        .padding(10.dp)
-                                        .size(22.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "ឃ្លាំងសំណួរ-ចម្លើយស្រាប់ ($totalQuestionsCount សំណួរ)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត • អាន និងស្វែងរកសំណួរ-ចម្លើយទាំងអស់",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "បើកឃ្លាំងសំណួរ",
-                                tint = KhmerGold,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        LinearProgressIndicator(
-                            progress = { 1f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = KhmerGold,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    }
-                }
-            }
-
             // Clean Section Switcher: By Ministry vs Core Subjects (Never Mixed!)
             item {
                 SingleChoiceSegmentedButtonRow(
@@ -466,7 +388,7 @@ fun HomeScreen(
                         modifier = Modifier.testTag("home_tab_ministries")
                     ) {
                         Text(
-                            text = "តាមផ្នែកក្រសួង (២)",
+                            text = "តាមផ្នែកក្រសួង (2)",
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -479,7 +401,7 @@ fun HomeScreen(
                         modifier = Modifier.testTag("home_tab_core_subjects")
                     ) {
                         Text(
-                            text = "មុខវិជ្ជាស្នូលទូទៅ (៦)",
+                            text = "មុខវិជ្ជាស្នូលទូទៅ (6)",
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -492,7 +414,7 @@ fun HomeScreen(
                 // SECTION 1: Pure Ministry-by-Ministry Directory (Not mixed with general subjects)
                 item {
                     SectionHeaderRow(
-                        title = "សំណួរតាមផ្នែកក្រសួង (២ ក្រសួង)",
+                        title = "សំណួរតាមផ្នែកក្រសួង (2 ក្រសួង)",
                         actionLabel = "ស្វែងរកក្រសួង",
                         onActionClick = onOpenMinistries
                     )
@@ -528,7 +450,7 @@ fun HomeScreen(
 
                 item {
                     val nursingAccent = Color(0xFF0E6F6C)
-                    val nursingProgress = (writtenNursingCount / 100f).coerceIn(0f, 1f)
+                    val nursingProgress = (writtenNursingCount / 200f).coerceIn(0f, 1f)
                     Card(
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -570,7 +492,7 @@ fun HomeScreen(
                                         color = nursingAccent.copy(alpha = 0.12f)
                                     ) {
                                         Text(
-                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ • ១០០ សំណួរ",
+                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ • 200 សំណួរ",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = nursingAccent,
                                             fontWeight = FontWeight.Bold,
@@ -579,7 +501,7 @@ fun HomeScreen(
                                     }
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
-                                        text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ១០០)",
+                                        text = "ជំនាញគិលានុបដ្ឋាកមធ្យម (${writtenNursingCount.toKhmerNumber()} / 200)",
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold
@@ -593,7 +515,7 @@ fun HomeScreen(
                                 )
                             }
                             Text(
-                                text = "មានស្រាប់គ្រប់ ១០០ សំណួរក្រៅអ៊ីនធឺណិត • អានចម្លើយគំរូ ចំណុចស្នូល និងហ្វឹកហាត់សរសេរពិនិត្យពិន្ទុ (/១០) ដោយមិនបាច់ប្រើ API។",
+                                text = "មានស្រាប់គ្រប់ 200 សំណួរក្រៅអ៊ីនធឺណិត • អានចម្លើយគំរូ ចំណុចស្នូល និងហ្វឹកហាត់សរសេរពិនិត្យពិន្ទុ (/10) ដោយមិនបាច់ប្រើ API។",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -614,7 +536,7 @@ fun HomeScreen(
                 if (generalCultureStat != null) {
                     item {
                         SectionHeaderRow(
-                            title = "វប្បធម៌ទូទៅ និងសង្គម (${generalCultureStat.totalQuestionsInBank}/១,០០០)",
+                            title = "វប្បធម៌ទូទៅ និងសង្គម (${generalCultureStat.totalQuestionsInBank.toKhmerNumber(withGrouping = true)}/1,000)",
                             actionLabel = "មើលឃ្លាំង",
                             onActionClick = onOpenGeneralCultureVault
                         )
@@ -660,7 +582,7 @@ fun HomeScreen(
                         item {
                             QuickModeCard(
                                 icon = Icons.Filled.Bolt,
-                                title = "ហ្វឹកហាត់ ២០ សំណួរ",
+                                title = "ហ្វឹកហាត់ 20 សំណួរ",
                                 subtitle = "បង្ហាញការពន្យល់ភ្លាមៗ",
                                 tint = Color(0xFFB5801D),
                                 testTagName = "quick_practice_10_card",
@@ -680,7 +602,7 @@ fun HomeScreen(
                             QuickModeCard(
                                 icon = Icons.Filled.Bookmark,
                                 title = "តេស្តសំណួរចំណាំ",
-                                subtitle = "$bookmarksCount សំណួរបានរក្សាទុក",
+                                subtitle = "${bookmarksCount.toKhmerNumber()} សំណួរបានរក្សាទុក",
                                 tint = Color(0xFF1D4E89),
                                 testTagName = "quick_bookmarks_quiz_card",
                                 onClick = {
@@ -699,7 +621,7 @@ fun HomeScreen(
                             QuickModeCard(
                                 icon = Icons.Filled.Replay,
                                 title = "រំលឹកចម្លើយធ្លាប់ខុស",
-                                subtitle = "$wrongQuestionsCount សំណួរត្រូវពង្រឹង",
+                                subtitle = "${wrongQuestionsCount.toKhmerNumber()} សំណួរត្រូវពង្រឹង",
                                 tint = Color(0xFF8F2D2D),
                                 testTagName = "quick_wrong_review_card",
                                 onClick = {
@@ -718,7 +640,7 @@ fun HomeScreen(
                 }
 
                 item {
-                    SectionHeaderRow(title = "វិញ្ញាសាមុខវិជ្ជាស្នូល (៦ មុខវិជ្ជា)")
+                    SectionHeaderRow(title = "វិញ្ញាសាមុខវិជ្ជាស្នូល (6 មុខវិជ្ជា)")
                 }
 
                 items(subjectStats, key = { it.category.id }) { stat ->
@@ -899,12 +821,12 @@ private fun HomeMinistrySectionCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "សំណួរឯកទេសសុទ្ធ ${stat.specializedQuestionsCount} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount} ដង",
+                    text = "សំណួរឯកទេសសុទ្ធ ${stat.specializedQuestionsCount.toKhmerNumber(withGrouping = true)} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount.toKhmerNumber()} ដង",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore}%" else "មើលលម្អិត",
+                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore.toKhmerNumber()}%" else "មើលលម្អិត",
                     style = MaterialTheme.typography.labelMedium,
                     color = if ((stat.averageScore ?: 0) >= 50) CorrectGreen else accent,
                     fontWeight = FontWeight.SemiBold
@@ -935,7 +857,7 @@ private fun HomeMinistrySectionCard(
                         .testTag("home_ministry_practice_${ministry.acronym.lowercase()}")
                 ) {
                     Text(
-                        text = "ហ្វឹកហាត់ (១០)",
+                        text = "ហ្វឹកហាត់ (10)",
                         style = MaterialTheme.typography.labelLarge,
                         maxLines = 1
                     )
@@ -1083,12 +1005,12 @@ private fun SubjectExamCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${stat.totalQuestionsInBank} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount} ដង",
+                    text = "${stat.totalQuestionsInBank.toKhmerNumber(withGrouping = true)} សំណួរ • ធ្លាប់ធ្វើ ${stat.attemptsCount.toKhmerNumber()} ដង",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore}%" else "មិនទាន់ធ្វើតេស្ត",
+                    text = if (stat.averageScore != null) "មធ្យមភាគ ${stat.averageScore.toKhmerNumber()}%" else "មិនទាន់ធ្វើតេស្ត",
                     style = MaterialTheme.typography.labelMedium,
                     color = if ((stat.averageScore ?: 0) >= 50) CorrectGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold

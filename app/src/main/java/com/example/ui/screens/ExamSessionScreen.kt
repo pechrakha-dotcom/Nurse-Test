@@ -81,6 +81,7 @@ import com.example.ui.components.categoryAccentColor
 import com.example.ui.components.formatTimerMmSs
 import com.example.ui.components.khmerOptionLetter
 import com.example.ui.components.ministryAccentColor
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.CorrectGreenContainer
 import com.example.ui.theme.KhmerGold
@@ -151,12 +152,12 @@ fun ExamSessionScreen(
                 title = {
                     Column {
                         Text(
-                            text = "សំណួរទី ${session.currentIndex + 1} / $totalCount",
+                            text = "សំណួរទី ${(session.currentIndex + 1).toKhmerNumber()} / ${totalCount.toKhmerNumber()}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "បានឆ្លើយ $answeredCount / $totalCount",
+                            text = "បានឆ្លើយ ${answeredCount.toKhmerNumber()} / ${totalCount.toKhmerNumber()}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -375,7 +376,7 @@ fun ExamSessionScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "${idx + 1}",
+                                    text = (idx + 1).toKhmerNumber(),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = textColor,
                                     fontWeight = FontWeight.Bold
@@ -642,9 +643,9 @@ fun ExamSessionScreen(
             text = {
                 Text(
                     if (unanswered > 0) {
-                        "អ្នកបានឆ្លើយ $answeredCount / $totalCount សំណួរ (នៅសល់ $unanswered សំណួរមិនទាន់ឆ្លើយ)។ តើអ្នកពិតជាចង់បញ្ជូនចម្លើយមែនទេ?"
+                        "អ្នកបានឆ្លើយ ${answeredCount.toKhmerNumber()} / ${totalCount.toKhmerNumber()} សំណួរ (នៅសល់ ${unanswered.toKhmerNumber()} សំណួរមិនទាន់ឆ្លើយ)។ តើអ្នកពិតជាចង់បញ្ជូនចម្លើយមែនទេ?"
                     } else {
-                        "អ្នកបានឆ្លើយគ្រប់ទាំង $totalCount សំណួរហើយ! ចុចយល់ព្រមដើម្បីមើលពិន្ទុ និងការបកស្រាយលម្អិត។"
+                        "អ្នកបានឆ្លើយគ្រប់ទាំង ${totalCount.toKhmerNumber()} សំណួរហើយ! ចុចយល់ព្រមដើម្បីមើលពិន្ទុ និងការបកស្រាយលម្អិត។"
                     }
                 )
             },

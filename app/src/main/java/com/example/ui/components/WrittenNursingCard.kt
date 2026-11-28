@@ -121,7 +121,7 @@ fun WrittenNursingQuestionCard(
                         color = RoyalNavy.copy(alpha = 0.12f)
                     ) {
                         Text(
-                            text = "សំណួរ #$indexNumber",
+                            text = "សំណួរ #${indexNumber.toKhmerNumber()}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
@@ -289,7 +289,7 @@ fun WrittenNursingQuestionCard(
                             text = if (showPracticeBox) {
                                 "បិទប្រអប់ហ្វឹកហាត់សរសេរ"
                             } else {
-                                "ហ្វឹកហាត់សរសេរចម្លើយខ្លួនឯង និងពិនិត្យពិន្ទុ (/១០)"
+                                "ហ្វឹកហាត់សរសេរចម្លើយខ្លួនឯង និងពិនិត្យពិន្ទុ (/10)"
                             },
                             fontWeight = FontWeight.Bold
                         )
@@ -333,7 +333,7 @@ fun WrittenNursingQuestionCard(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("ពិនិត្យចម្លើយ និងដាក់ពិន្ទុ (/១០ • ក្រៅអ៊ីនធឺណិត)", fontWeight = FontWeight.Bold)
+                                    Text("ពិនិត្យចម្លើយ និងដាក់ពិន្ទុ (/10 • ក្រៅអ៊ីនធឺណិត)", fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -349,7 +349,7 @@ fun WrittenNursingQuestionCard(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = "លទ្ធផលពិនិត្យចម្លើយ៖ ${evaluation.scoreOutOf10} / ១០ ពិន្ទុ",
+                                            text = "លទ្ធផលពិនិត្យចម្លើយ៖ ${evaluation.scoreOutOf10.toKhmerNumber()} / 10 ពិន្ទុ",
                                             style = MaterialTheme.typography.titleSmall,
                                             color = if (passed) OnCorrectGreenContainer else OnWrongRedContainer,
                                             fontWeight = FontWeight.Bold

@@ -63,6 +63,7 @@ import com.example.ui.components.ErrorNoticeCard
 import com.example.ui.components.categoryAccentColor
 import com.example.ui.components.khmerOptionLetter
 import com.example.ui.components.ministryAccentColor
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.KhmerGold
 
@@ -127,7 +128,7 @@ fun BookmarksScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "រក្សាទុក ${bookmarks.size} សំណួរសម្រាប់រំលឹកឡើងវិញ",
+                                    text = "រក្សាទុក ${bookmarks.size.toKhmerNumber()} សំណួរសម្រាប់រំលឹកឡើងវិញ",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -166,7 +167,7 @@ fun BookmarksScreen(
                                     FilterChip(
                                         selected = filterCategoryId == ExamCategory.CATEGORY_ALL,
                                         onClick = { filterCategoryId = ExamCategory.CATEGORY_ALL },
-                                        label = { Text("ទាំងអស់ (${bookmarks.size})") }
+                                        label = { Text("ទាំងអស់ (${bookmarks.size.toKhmerNumber()})") }
                                     )
                                 }
                                 items(ExamCategory.entries) { cat ->
@@ -175,7 +176,7 @@ fun BookmarksScreen(
                                         FilterChip(
                                             selected = filterCategoryId == cat.id,
                                             onClick = { filterCategoryId = cat.id },
-                                            label = { Text("${cat.shortTitleKh} ($count)") }
+                                            label = { Text("${cat.shortTitleKh} (${count.toKhmerNumber()})") }
                                         )
                                     }
                                 }
@@ -185,7 +186,7 @@ fun BookmarksScreen(
                                         FilterChip(
                                             selected = filterCategoryId == ministry.id,
                                             onClick = { filterCategoryId = ministry.id },
-                                            label = { Text("${ministry.shortNameKh} ($count)") }
+                                            label = { Text("${ministry.shortNameKh} (${count.toKhmerNumber()})") }
                                         )
                                     }
                                 }
@@ -235,7 +236,7 @@ fun BookmarksScreen(
                 OutlinedTextField(
                     value = noteDraft,
                     onValueChange = { if (it.length <= 300) noteDraft = it },
-                    label = { Text("សរសេរចំណុចគន្លឹះត្រូវចងចាំ (អតិបរមា ៣០០ តួអក្សរ)") },
+                    label = { Text("សរសេរចំណុចគន្លឹះត្រូវចងចាំ (អតិបរមា 300 តួអក្សរ)") },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()

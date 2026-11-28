@@ -59,6 +59,7 @@ import com.example.data.model.ExamResultSummary
 import com.example.ui.components.ScoreRingGauge
 import com.example.ui.components.formatDurationReadableKh
 import com.example.ui.components.khmerOptionLetter
+import com.example.ui.components.toKhmerNumber
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.CorrectGreenContainer
 import com.example.ui.theme.KhmerGold
@@ -201,19 +202,19 @@ fun ExamResultScreen(
                             ) {
                                 ResultMetricTile(
                                     label = "ឆ្លើយត្រូវ",
-                                    value = "${result.correctCount}",
+                                    value = result.correctCount.toKhmerNumber(),
                                     color = CorrectGreen,
                                     modifier = Modifier.weight(1f)
                                 )
                                 ResultMetricTile(
                                     label = "ឆ្លើយខុស",
-                                    value = "${result.wrongCount}",
+                                    value = result.wrongCount.toKhmerNumber(),
                                     color = WrongRed,
                                     modifier = Modifier.weight(1f)
                                 )
                                 ResultMetricTile(
                                     label = "រំលង",
-                                    value = "${result.unansweredCount}",
+                                    value = result.unansweredCount.toKhmerNumber(),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -366,13 +367,14 @@ private fun ReviewQuestionCard(
                     shape = RoundedCornerShape(8.dp),
                     color = if (isCorrect) CorrectGreenContainer else WrongRedContainer
                 ) {
+                    val numberKh = number.toKhmerNumber()
                     Text(
                         text = if (isCorrect) {
-                            "#$number • ឆ្លើយត្រូវ"
+                            "#$numberKh • ឆ្លើយត្រូវ"
                         } else if (userSelection == null) {
-                            "#$number • មិនបានឆ្លើយ"
+                            "#$numberKh • មិនបានឆ្លើយ"
                         } else {
-                            "#$number • ឆ្លើយខុស"
+                            "#$numberKh • ឆ្លើយខុស"
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = if (isCorrect) OnCorrectGreenContainer else OnWrongRedContainer,

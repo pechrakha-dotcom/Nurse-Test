@@ -6,6 +6,7 @@ import com.example.data.model.WrittenEssayEvaluation
 import com.example.data.model.WrittenNursingQuestion
 import com.example.data.questionbank.DynamicWrittenQuestionStore
 import com.example.data.questionbank.WrittenNursingQuestionBank
+import com.example.ui.components.toKhmerNumber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
- * 100% offline ViewModel for the 100 pre-bundled Associate Nurse (គិលានុបដ្ឋាកមធ្យម)
+ * 100% offline ViewModel for the 200 pre-bundled Associate Nurse (គិលានុបដ្ឋាកមធ្យម)
  * written essay Q&As, including instant local self-check scoring against grading key points.
  */
 class WrittenNursingViewModel(
@@ -75,7 +76,7 @@ class WrittenNursingViewModel(
     ) {
         val trimmed = userAnswer.trim()
         if (trimmed.length < 5) {
-            _snackbarMessage.value = "សូមសរសេរចម្លើយរបស់អ្នកយ៉ាងតិច ៥ តួអក្សរជាមុនសិន។"
+            _snackbarMessage.value = "សូមសរសេរចម្លើយរបស់អ្នកយ៉ាងតិច 5 តួអក្សរជាមុនសិន។"
             return
         }
         _evaluatingQuestionId.value = question.id
@@ -155,14 +156,14 @@ class WrittenNursingViewModel(
             .coerceIn(1, 10)
 
         val strengthsKh = if (matchedPoints.isNotEmpty()) {
-            "អ្នកបានគ្របដណ្តប់ ${matchedPoints.size}/${rubricPoints.size} ចំណុចស្នូល៖ " +
+            "អ្នកបានគ្របដណ្តប់ ${matchedPoints.size.toKhmerNumber()}/${rubricPoints.size.toKhmerNumber()} ចំណុចស្នូល៖ " +
                 matchedPoints.joinToString("; ") { it.take(75) }
         } else {
             "អ្នកបានចាប់ផ្តើមបកស្រាយប្រធានបទនេះ ប៉ុន្តែនៅត្រូវបញ្ជាក់ពាក្យគន្លឹះបច្ចេកទេសបន្ថែម។"
         }
 
         val missingPointsKh = if (missedPoints.isNotEmpty()) {
-            "គួរបន្ថែម ${missedPoints.size} ចំណុចទៀត៖ " +
+            "គួរបន្ថែម ${missedPoints.size.toKhmerNumber()} ចំណុចទៀត៖ " +
                 missedPoints.joinToString("; ") { it.take(80) }
         } else {
             "ល្អប្រសើរណាស់! អ្នកបានបង្ហាញគ្រប់ចំណុចស្នូលសំខាន់ៗនៃចម្លើយគំរូ។"
@@ -171,7 +172,7 @@ class WrittenNursingViewModel(
         val suggestionKh = when {
             rawScore >= 8 -> "ចម្លើយរបស់អ្នកមានរចនាសម្ព័ន្ធ និងខ្លឹមសារគ្លីនិកល្អណាស់។ សូមរក្សាទម្រង់សរសេរជាចំណុច (ការប៉ាន់ប្រមាណ អន្តរាគមន៍ ការប្រុងប្រយ័ត្ន និងការវាយតម្លៃ) នៅថ្ងៃប្រឡង។"
             rawScore >= 5 -> "ចម្លើយរបស់អ្នកឈានដល់កម្រិតមធ្យមហើយ។ សូមផ្ទៀងផ្ទាត់បន្ថែមចំណុចខ្វះខាតខាងលើ ជាពិសេសតួលេខគ្លីនិក និងសញ្ញាព្រមានគ្រោះថ្នាក់។"
-            else -> "សូមអានចម្លើយគំរូ និងចំណុចស្នូលខាងលើម្តងទៀត រួចសាកល្បងសរសេរបកស្រាយជា ៤ ផ្នែក (និយមន័យ, ការប៉ាន់ប្រមាណ, អន្តរាគមន៍, ការវាយតម្លៃ) ដើម្បីទទួលបានពិន្ទុខ្ពស់។"
+            else -> "សូមអានចម្លើយគំរូ និងចំណុចស្នូលខាងលើម្តងទៀត រួចសាកល្បងសរសេរបកស្រាយជា 4 ផ្នែក (និយមន័យ, ការប៉ាន់ប្រមាណ, អន្តរាគមន៍, ការវាយតម្លៃ) ដើម្បីទទួលបានពិន្ទុខ្ពស់។"
         }
 
         return WrittenEssayEvaluation(

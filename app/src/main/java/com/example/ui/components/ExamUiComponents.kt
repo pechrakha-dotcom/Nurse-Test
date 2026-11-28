@@ -111,12 +111,40 @@ fun healthSpecialtyAccentColor(specialty: HealthSpecialty): Color = when (specia
     HealthSpecialty.PROFESSIONAL_ETHICS -> Color(0xFFC27803)
 }
 
+fun String.toEnglishDigits(): String {
+    var hasKhmerDigit = false
+    for (ch in this) {
+        if (ch in '០'..'៩') {
+            hasKhmerDigit = true
+            break
+        }
+    }
+    if (!hasKhmerDigit) return this
+    val sb = StringBuilder(length)
+    for (ch in this) {
+        if (ch in '០'..'៩') {
+            sb.append(('0'.code + (ch.code - '០'.code)).toChar())
+        } else {
+            sb.append(ch)
+        }
+    }
+    return sb.toString()
+}
+
+fun String.toKhmerDigits(): String = toEnglishDigits()
+
+fun Int.toKhmerNumber(withGrouping: Boolean = false): String = if (withGrouping) {
+    String.format(Locale.US, "%,d", this)
+} else {
+    this.toString()
+}
+
 fun khmerOptionLetter(index: Int): String = when (index) {
     0 -> "ក"
     1 -> "ខ"
     2 -> "គ"
     3 -> "ឃ"
-    else -> "${index + 1}"
+    else -> (index + 1).toString()
 }
 
 fun formatTimerMmSs(totalSeconds: Int): String {
@@ -140,7 +168,7 @@ fun formatDurationReadableKh(totalSeconds: Int): String {
 fun formatTimestampDate(timestamp: Timestamp?): String {
     val date = (timestamp ?: Timestamp.now()).toDate()
     val formatter = SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.getDefault())
-    return formatter.format(date)
+    return formatter.format(date).toEnglishDigits()
 }
 
 @Composable
@@ -187,7 +215,7 @@ fun ScoreRingGauge(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "$scorePercent%",
+                text = "${scorePercent.toKhmerNumber()}%",
                 style = MaterialTheme.typography.displaySmall,
                 color = progressColor,
                 fontWeight = FontWeight.Bold
