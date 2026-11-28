@@ -157,7 +157,7 @@ class DynamicWrittenQuestionStore(context: Context) {
         private const val TAG = "WrittenNursingStore"
         private const val BANK_FILE_NAME = "written_nursing_500_v1.json"
         private const val MASTERED_FILE_NAME = "written_nursing_mastered_v1.json"
-        const val GOAL_WRITTEN_NURSING = 500
-        const val MAX_STORED_WRITTEN_QUESTIONS = 600
+        const val GOAL_WRITTEN_NURSING = 100
+        const val MAX_STORED_WRITTEN_QUESTIONS = 200
     }
 }

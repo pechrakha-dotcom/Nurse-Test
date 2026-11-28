@@ -378,9 +378,8 @@ fun HomeScreen(
                 }
             }
 
-            // 5,000 Q&A Bank Vault & Stockpiler Quick Access Card
+            // Pre-bundled Offline Q&A Bank Vault Quick Access Card
             item {
-                val vaultProgress = (totalQuestionsCount / 5000f).coerceIn(0f, 1f)
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
@@ -410,7 +409,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.LibraryBooks,
-                                    contentDescription = "ឃ្លាំងសំណួរ ៥,០០០",
+                                    contentDescription = "ឃ្លាំងសំណួរ-ចម្លើយ",
                                     tint = KhmerGold,
                                     modifier = Modifier
                                         .padding(10.dp)
@@ -420,13 +419,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "ឃ្លាំងសំណួរ-ចម្លើយ ($totalQuestionsCount / ៥,០០០)",
+                                    text = "ឃ្លាំងសំណួរ-ចម្លើយស្រាប់ ($totalQuestionsCount សំណួរ)",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "បង្កើតសំណួរស្តុកទុករហូតដល់ ៥,០០០ សំណួរ • អានសំណួរ-ចម្លើយទាំងអស់",
+                                    text = "មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត • អាន និងស្វែងរកសំណួរ-ចម្លើយទាំងអស់",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -441,7 +440,7 @@ fun HomeScreen(
                             )
                         }
                         LinearProgressIndicator(
-                            progress = { vaultProgress },
+                            progress = { 1f },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
@@ -529,7 +528,7 @@ fun HomeScreen(
 
                 item {
                     val nursingAccent = Color(0xFF0E6F6C)
-                    val nursingProgress = (writtenNursingCount / 500f).coerceIn(0f, 1f)
+                    val nursingProgress = (writtenNursingCount / 100f).coerceIn(0f, 1f)
                     Card(
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -571,7 +570,7 @@ fun HomeScreen(
                                         color = nursingAccent.copy(alpha = 0.12f)
                                     ) {
                                         Text(
-                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ • ៥០០ សំណួរ",
+                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ • ១០០ សំណួរ",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = nursingAccent,
                                             fontWeight = FontWeight.Bold,
@@ -580,7 +579,7 @@ fun HomeScreen(
                                     }
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
-                                        text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ៥០០)",
+                                        text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ១០០)",
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold
@@ -594,7 +593,7 @@ fun HomeScreen(
                                 )
                             }
                             Text(
-                                text = "អានចម្លើយគំរូក្បោះក្បាយ ចំណុចស្នូល ហ្វឹកហាត់សរសេរឱ្យ AI ដាក់ពិន្ទុ និងបង្កើតស្តុកទុកគ្រប់ ៥០០ សំណួរ។",
+                                text = "មានស្រាប់គ្រប់ ១០០ សំណួរក្រៅអ៊ីនធឺណិត • អានចម្លើយគំរូ ចំណុចស្នូល និងហ្វឹកហាត់សរសេរពិនិត្យពិន្ទុ (/១០) ដោយមិនបាច់ប្រើ API។",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -616,7 +615,7 @@ fun HomeScreen(
                     item {
                         SectionHeaderRow(
                             title = "វប្បធម៌ទូទៅ និងសង្គម (${generalCultureStat.totalQuestionsInBank}/១,០០០)",
-                            actionLabel = "ស្តុកទុក ១,០០០",
+                            actionLabel = "មើលឃ្លាំង",
                             onActionClick = onOpenGeneralCultureVault
                         )
                     }

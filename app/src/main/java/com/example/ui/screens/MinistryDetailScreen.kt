@@ -233,11 +233,11 @@ fun MinistryDetailScreen(
                     }
                 }
 
-                // Associate Nurse (គិលានុបដ្ឋាកមធ្យម) 500 Written Essay Q&A Featured Card
+                // Associate Nurse (គិលានុបដ្ឋាកមធ្យម) 100 Written Essay Q&A Featured Card
                 if (ministry == CambodiaMinistry.MOH) {
                     item {
                         val writtenAccent = Color(0xFF0E6F6C)
-                        val writtenRatio = (writtenNursingCount / 500f).coerceIn(0f, 1f)
+                        val writtenRatio = (writtenNursingCount / 100f).coerceIn(0f, 1f)
                         Card(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -274,13 +274,13 @@ fun MinistryDetailScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ (៥០០ សំណួរ)",
+                                            text = "សំណួរ-ចម្លើយសរសេរបកស្រាយ (១០០ សំណួរ)",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = writtenAccent,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ៥០០)",
+                                            text = "ជំនាញគិលានុបដ្ឋាកមធ្យម ($writtenNursingCount / ១០០)",
                                             style = MaterialTheme.typography.titleSmall,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
@@ -294,7 +294,7 @@ fun MinistryDetailScreen(
                                     )
                                 }
                                 Text(
-                                    text = "ប្រមូលផ្តុំសំណួរសរសេរបកស្រាយគិលានុបដ្ឋាកមធ្យម ៦ ផ្នែកសំខាន់ៗ មានចម្លើយគំរូ ចំណុចស្នូល និងមុខងារ AI កែដាក់ពិន្ទុ (/១០)។",
+                                    text = "មានស្រាប់គ្រប់ ១០០ សំណួរសរសេរបកស្រាយគិលានុបដ្ឋាកមធ្យម ៦ ផ្នែក មានចម្លើយគំរូ ចំណុចស្នូល និងពិនិត្យពិន្ទុ (/១០) ក្រៅអ៊ីនធឺណិត។",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -364,7 +364,7 @@ fun MinistryDetailScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "សំណួរឯកទេសសុទ្ធរបស់${ministry.shortNameKh} មាន $specializedCount សំណួរក្នុងធនាគារ (មិនលាយឡំជាមួយក្រសួងផ្សេងឡើយ)។ រាល់ពេលចូលឆ្លើយលើកទី២ ទី៣... កម្មវិធីនឹងជ្រើសតែសំណួរថ្មីមិនទាន់ធ្លាប់ឆ្លើយ ហើយបង្កើតសំណួរថ្មីអូតូបើអស់សំណួរ។",
+                                text = "សំណួរឯកទេសសុទ្ធរបស់${ministry.shortNameKh} មានស្រាប់ $specializedCount សំណួរក្រៅអ៊ីនធឺណិត (មិនលាយឡំជាមួយក្រសួងផ្សេង និងមិនបាច់ប្រើ API ឡើយ)។ រាល់ពេលចូលឆ្លើយ កម្មវិធីនឹងជ្រើសតែសំណួរថ្មីមិនទាន់ធ្លាប់ឆ្លើយជាមុន។",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

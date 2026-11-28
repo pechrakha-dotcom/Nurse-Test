@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -289,7 +289,7 @@ fun WrittenNursingQuestionCard(
                             text = if (showPracticeBox) {
                                 "បិទប្រអប់ហ្វឹកហាត់សរសេរ"
                             } else {
-                                "ហ្វឹកហាត់សរសេរចម្លើយខ្លួនឯង និងឱ្យ AI កែ (/១០)"
+                                "ហ្វឹកហាត់សរសេរចម្លើយខ្លួនឯង និងពិនិត្យពិន្ទុ (/១០)"
                             },
                             fontWeight = FontWeight.Bold
                         )
@@ -325,15 +325,15 @@ fun WrittenNursingQuestionCard(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("AI កំពុងកែ និងដាក់ពិន្ទុ...", fontWeight = FontWeight.Bold)
+                                    Text("កំពុងពិនិត្យ និងដាក់ពិន្ទុ...", fontWeight = FontWeight.Bold)
                                 } else {
                                     Icon(
-                                        imageVector = Icons.Filled.AutoAwesome,
+                                        imageVector = Icons.Filled.FactCheck,
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("ឱ្យ AI ពិនិត្យ និងដាក់ពិន្ទុ (/១០)", fontWeight = FontWeight.Bold)
+                                    Text("ពិនិត្យចម្លើយ និងដាក់ពិន្ទុ (/១០ • ក្រៅអ៊ីនធឺណិត)", fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -349,7 +349,7 @@ fun WrittenNursingQuestionCard(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = "លទ្ធផលកែដោយ AI៖ ${evaluation.scoreOutOf10} / ១០ ពិន្ទុ",
+                                            text = "លទ្ធផលពិនិត្យចម្លើយ៖ ${evaluation.scoreOutOf10} / ១០ ពិន្ទុ",
                                             style = MaterialTheme.typography.titleSmall,
                                             color = if (passed) OnCorrectGreenContainer else OnWrongRedContainer,
                                             fontWeight = FontWeight.Bold

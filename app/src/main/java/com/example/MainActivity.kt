@@ -54,8 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.ai.AiQuestionGenerator
-import com.example.ai.AiWrittenNursingGenerator
 import com.example.ai.configureAppCheck
 import com.example.auth.authStateFlow
 import com.example.auth.signOutUser
@@ -63,12 +61,12 @@ import com.example.data.model.CambodiaMinistry
 import com.example.data.model.ExamCategory
 import com.example.data.model.HealthSpecialty
 import com.example.data.model.UiState
+import com.example.data.questionbank.BundledAssetQuestionLoader
 import com.example.data.questionbank.DynamicQuestionStore
 import com.example.data.questionbank.DynamicWrittenQuestionStore
 import com.example.data.questionbank.KhmerExamQuestionBank
 import com.example.data.repository.ExamRepository
 import com.example.data.repository.LocalExamRepository
-import com.example.ui.components.AutoFreshQuestionsDialog
 import com.example.ui.screens.BookmarksScreen
 import com.example.ui.screens.ExamHubScreen
 import com.example.ui.screens.ExamResultScreen
@@ -161,7 +159,7 @@ private fun AuthenticatedExamApp(
                     currentUserId = currentUserId,
                     initialDisplayName = fallbackDisplayName,
                     dynamicQuestionStore = DynamicQuestionStore(app),
-                    aiQuestionGenerator = AiQuestionGenerator()
+                    bundledMcqLoader = { BundledAssetQuestionLoader.loadBundledMcqQuestions(app) }
                 )
             }
         }
@@ -176,7 +174,7 @@ private fun AuthenticatedExamApp(
                 }
                 WrittenNursingViewModel(
                     store = DynamicWrittenQuestionStore(app),
-                    aiGenerator = AiWrittenNursingGenerator()
+                    bundledWrittenLoader = { BundledAssetQuestionLoader.loadBundledWrittenNursingQuestions(app) }
                 )
             }
         }
@@ -190,15 +188,11 @@ private fun AuthenticatedExamApp(
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val autoAdvanceEnabled by viewModel.autoAdvanceEnabled.collectAsStateWithLifecycle()
-    val aiGenerationState by viewModel.aiGenerationState.collectAsStateWithLifecycle()
-    val isAutoRefreshingForExam by viewModel.isAutoRefreshingForExam.collectAsStateWithLifecycle()
     val totalQuestionsCount by viewModel.totalQuestionsCount.collectAsStateWithLifecycle()
     val allQuestionsSnapshot by viewModel.allQuestionsSnapshot.collectAsStateWithLifecycle()
-    val vaultBuilderState by viewModel.vaultBuilderState.collectAsStateWithLifecycle()
 
     val writtenQuestions by writtenNursingViewModel.questions.collectAsStateWithLifecycle()
     val writtenMasteredIds by writtenNursingViewModel.masteredIds.collectAsStateWithLifecycle()
-    val writtenBuilderState by writtenNursingViewModel.builderState.collectAsStateWithLifecycle()
     val writtenEvaluatingId by writtenNursingViewModel.evaluatingQuestionId.collectAsStateWithLifecycle()
     val writtenEvaluations by writtenNursingViewModel.evaluations.collectAsStateWithLifecycle()
     val writtenSnackbar by writtenNursingViewModel.snackbarMessage.collectAsStateWithLifecycle()
@@ -263,10 +257,7 @@ private fun AuthenticatedExamApp(
             QuestionBankVaultScreen(
                 allQuestions = allQuestionsSnapshot,
                 bookmarkedIds = bookmarkedIds,
-                vaultBuilderState = vaultBuilderState,
                 initialScopeId = vaultInitialScopeId,
-                onStartStockpile = viewModel::startStockpileQuestions,
-                onStopStockpile = viewModel::stopStockpileQuestions,
                 onToggleBookmark = viewModel::toggleBookmark,
                 onBack = {
                     showQuestionVault = false
@@ -279,12 +270,9 @@ private fun AuthenticatedExamApp(
             WrittenNursingScreen(
                 questions = writtenQuestions,
                 masteredIds = writtenMasteredIds,
-                builderState = writtenBuilderState,
                 evaluatingQuestionId = writtenEvaluatingId,
                 evaluations = writtenEvaluations,
                 snackbarMessage = writtenSnackbar,
-                onStartBuildBank = writtenNursingViewModel::startBuildWrittenBank,
-                onStopBuildBank = writtenNursingViewModel::stopBuildWrittenBank,
                 onToggleMastered = writtenNursingViewModel::toggleMastered,
                 onEvaluateAnswer = writtenNursingViewModel::evaluateUserAnswer,
                 onClearSnackbar = writtenNursingViewModel::clearSnackbar,
@@ -462,14 +450,5 @@ private fun AuthenticatedExamApp(
         }
             }
         }
-    }
-
-    if (isAutoRefreshingForExam) {
-        AutoFreshQuestionsDialog(
-            generationState = aiGenerationState,
-            onRetry = viewModel::retryAutoFreshExam,
-            onUseExistingQuestions = viewModel::startPendingExamWithExistingQuestions,
-            onCancel = viewModel::cancelAiGeneration
-        )
     }
 }

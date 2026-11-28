@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,17 +23,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,11 +63,9 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.NursingEssayTopic
 import com.example.data.model.WrittenEssayEvaluation
 import com.example.data.model.WrittenNursingQuestion
-import com.example.data.questionbank.DynamicWrittenQuestionStore
 import com.example.ui.components.WrittenNursingQuestionCard
 import com.example.ui.theme.KhmerGoldBright
 import com.example.ui.theme.RoyalNavy
-import com.example.ui.viewmodel.WrittenBuilderState
 
 private val NursingTeal = Color(0xFF0E6F6C)
 
@@ -82,12 +74,9 @@ private val NursingTeal = Color(0xFF0E6F6C)
 fun WrittenNursingScreen(
     questions: List<WrittenNursingQuestion>,
     masteredIds: Set<String>,
-    builderState: WrittenBuilderState,
     evaluatingQuestionId: String?,
     evaluations: Map<String, WrittenEssayEvaluation>,
     snackbarMessage: String?,
-    onStartBuildBank: (NursingEssayTopic?, Int) -> Unit,
-    onStopBuildBank: () -> Unit,
     onToggleMastered: (String) -> Unit,
     onEvaluateAnswer: (WrittenNursingQuestion, String) -> Unit,
     onClearSnackbar: () -> Unit,
@@ -109,10 +98,7 @@ fun WrittenNursingScreen(
     var visibleLimit by rememberSaveable { mutableIntStateOf(30) }
 
     val selectedTopic = selectedTopicId?.let { NursingEssayTopic.fromIdOrNull(it) }
-    val goal = DynamicWrittenQuestionStore.GOAL_WRITTEN_NURSING
     val totalCount = questions.size
-    val remainingToGoal = (goal - totalCount).coerceAtLeast(0)
-    val isBuilding = builderState is WrittenBuilderState.Running
 
     val topicCounts = remember(questions) {
         NursingEssayTopic.entries.associateWith { topic -> questions.count { it.topic == topic } }
@@ -168,7 +154,7 @@ fun WrittenNursingScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "$totalCount / ៥០០ សំណួរ • ស្ទាត់ ${masteredIds.size}",
+                            text = "$totalCount សំណួរស្រាប់ក្រៅអ៊ីនធឺណិត • ស្ទាត់ ${masteredIds.size}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -190,9 +176,13 @@ fun WrittenNursingScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Hero 500-Question Stockpiler Card
+                // Hero 500-Question Offline Summary Card
                 item {
-                    val progress = (totalCount.toFloat() / goal.toFloat()).coerceIn(0f, 1f)
+                    val masteryProgress = if (totalCount > 0) {
+                        (masteredIds.size.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
                     Card(
                         shape = RoundedCornerShape(22.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
@@ -234,7 +224,7 @@ fun WrittenNursingScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "ឃ្លាំងសំណួរសរសេរបកស្រាយ • ៥០០ សំណួរ",
+                                            text = "សំណួរសរសេរបកស្រាយ • $totalCount / ១០០ (១០០% ក្រៅអ៊ីនធឺណិត)",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = KhmerGoldBright,
                                             fontWeight = FontWeight.Bold
@@ -254,13 +244,13 @@ fun WrittenNursingScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "ស្តុកបច្ចុប្បន្ន៖ $totalCount / ៥០០ សំណួរ",
+                                        text = "វឌ្ឍនភាពស្ទាត់ជំនាញ៖ ${masteredIds.size} / $totalCount សំណួរ",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "${(progress * 100f).toInt()}%",
+                                        text = "${(masteryProgress * 100f).toInt()}%",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = KhmerGoldBright,
                                         fontWeight = FontWeight.Bold
@@ -268,7 +258,7 @@ fun WrittenNursingScreen(
                                 }
 
                                 LinearProgressIndicator(
-                                    progress = { progress },
+                                    progress = { masteryProgress },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(8.dp)
@@ -277,146 +267,11 @@ fun WrittenNursingScreen(
                                     trackColor = Color.White.copy(alpha = 0.22f)
                                 )
 
-                                // Status banner during or after generation
-                                when (builderState) {
-                                    is WrittenBuilderState.Running -> {
-                                        val runRatio = (builderState.generatedThisRun.toFloat() /
-                                            builderState.targetAdd.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-                                        Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = Color.White.copy(alpha = 0.14f),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Column(
-                                                modifier = Modifier.padding(12.dp),
-                                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                Text(
-                                                    text = "កំពុងបង្កើតសំណួរថ្មី (${builderState.currentTopicKh})៖ +${builderState.generatedThisRun} / ${builderState.targetAdd}",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = Color.White,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                                LinearProgressIndicator(
-                                                    progress = { runRatio },
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .height(6.dp)
-                                                        .clip(RoundedCornerShape(3.dp)),
-                                                    color = Color.White,
-                                                    trackColor = Color.White.copy(alpha = 0.25f)
-                                                )
-                                                OutlinedButton(
-                                                    onClick = onStopBuildBank,
-                                                    shape = RoundedCornerShape(10.dp),
-                                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .height(48.dp)
-                                                        .testTag("written_stop_build_button")
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Filled.Stop,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(18.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.width(6.dp))
-                                                    Text("ផ្អាកការបង្កើត (រក្សាទុកស្វ័យប្រវត្តិ)", fontWeight = FontWeight.Bold)
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    is WrittenBuilderState.Error -> {
-                                        Text(
-                                            text = builderState.message,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color(0xFFFFD6D6)
-                                        )
-                                    }
-
-                                    is WrittenBuilderState.Paused -> {
-                                        Text(
-                                            text = "បានផ្អាក • រក្សាទុកសំណួរថ្មី +${builderState.generatedThisRun} សំណួររួចហើយ",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = KhmerGoldBright
-                                        )
-                                    }
-
-                                    is WrittenBuilderState.Completed -> {
-                                        Text(
-                                            text = "រួចរាល់! មានសំណួរសរុប ${builderState.totalInBank} / ៥០០ ក្នុងទូរស័ព្ទ។",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = KhmerGoldBright
-                                        )
-                                    }
-
-                                    WrittenBuilderState.Idle -> {
-                                        Text(
-                                            text = "មានសំណួរគំរូ ៣៦ សំណួរស្រាប់ក្រៅអ៊ីនធឺណិត • ចុចបូតុងខាងក្រោមដើម្បីបង្កើតស្តុកទុកបន្ថែមរហូតគ្រប់ ៥០០ សំណួរ។",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.88f)
-                                        )
-                                    }
-                                }
-
-                                if (!isBuilding && remainingToGoal > 0) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        listOf(10, 25, 50).forEach { batchQty ->
-                                            val qty = minOf(batchQty, remainingToGoal)
-                                            FilledTonalButton(
-                                                onClick = { onStartBuildBank(selectedTopic, qty) },
-                                                shape = RoundedCornerShape(12.dp),
-                                                contentPadding = PaddingValues(horizontal = 8.dp),
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(48.dp)
-                                                    .testTag("written_add_${batchQty}_button")
-                                            ) {
-                                                Text(
-                                                    text = "+$qty សំណួរ",
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.Bold,
-                                                    maxLines = 1
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    Button(
-                                        onClick = { onStartBuildBank(selectedTopic, remainingToGoal) },
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = KhmerGoldBright,
-                                            contentColor = RoyalNavy
-                                        ),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(50.dp)
-                                            .testTag("written_fill_500_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.AutoAwesome,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = if (selectedTopic != null) {
-                                                "បង្កើតស្តុកផ្នែក ${selectedTopic.shortTitleKh} ដល់ ៥០០ (ខ្វះ $remainingToGoal)"
-                                            } else {
-                                                "បង្កើតស្តុកទុកគ្រប់ ៥០០ សំណួរ (ខ្វះ $remainingToGoal)"
-                                            },
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = "គ្រប់ ១០០ សំណួរ-ចម្លើយបកស្រាយមានស្រាប់ក្នុងកម្មវិធីទាំងអស់ ដោយមិនចាំបាច់ប្រើ API ឡើយ។ អាចអានចម្លើយគំរូ និងហ្វឹកហាត់សរសេរផ្ទៀងផ្ទាត់ពិន្ទុ (/១០) ក្រៅអ៊ីនធឺណិតបានភ្លាមៗ។",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.9f)
+                                )
                             }
                         }
                     }
@@ -527,7 +382,7 @@ fun WrittenNursingScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "សូមសាកល្បងជ្រើសផ្នែកផ្សេង ឬបង្កើតសំណួរបន្ថែមខាងលើ។",
+                                    text = "សូមសាកល្បងជ្រើសផ្នែកផ្សេង ឬលុបពាក្យស្វែងរក។",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

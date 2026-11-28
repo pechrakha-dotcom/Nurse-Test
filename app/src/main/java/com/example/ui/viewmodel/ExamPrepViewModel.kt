@@ -81,6 +81,7 @@ class ExamPrepViewModel(
     private val initialDisplayName: String,
     private val dynamicQuestionStore: DynamicQuestionStore? = null,
     private val aiQuestionGenerator: AiQuestionGenerator = AiQuestionGenerator(),
+    private val bundledMcqLoader: (() -> List<ExamQuestion>)? = null,
     private val clockMillis: () -> Long = { SystemClock.elapsedRealtime() }
 ) : ViewModel() {
 
@@ -178,8 +179,19 @@ class ExamPrepViewModel(
     private val seenQuestionIds = linkedSetOf<String>()
     private var pendingAutoExamConfig: ExamConfig? = null
 
+    private var bundledAssetsInitJob: Job? = null
+
     init {
-        viewModelScope.launch {
+        bundledAssetsInitJob = viewModelScope.launch {
+            if (!KhmerExamQuestionBank.isBundledAssetsLoaded && bundledMcqLoader != null) {
+                val bundledFromAssets = withContext(Dispatchers.IO) { bundledMcqLoader.invoke() }
+                if (bundledFromAssets.isNotEmpty()) {
+                    KhmerExamQuestionBank.registerBundledAssetQuestions(bundledFromAssets)
+                    refreshQuestionBankCounters()
+                }
+            } else {
+                refreshQuestionBankCounters()
+            }
             if (dynamicQuestionStore != null) {
                 val cached = withContext(Dispatchers.IO) { dynamicQuestionStore.loadAll() }
                 val persistedSeen = withContext(Dispatchers.IO) {
@@ -215,65 +227,14 @@ class ExamPrepViewModel(
     }
 
     /**
-     * Silently generates brand-new non-repeating questions in the background while the user
-     * is answering the current exam so the next round launches instantly with fresh questions.
+     * All 13,500+ questions are pre-bundled offline inside the app — zero runtime API prefetch needed.
      */
+    @Suppress("UNUSED_PARAMETER")
     private fun maybePrefetchNextRoundInBackground(
         categoryId: String,
         desiredReserve: Int = PREFETCH_MIN_RESERVE
     ) {
-        if (categoryId == ExamCategory.CATEGORY_BOOKMARKS ||
-            categoryId == ExamCategory.CATEGORY_WRONG_REVIEW
-        ) {
-            return
-        }
-        if (aiGenerationJob?.isActive == true) return
-        if (backgroundPrefetchJob?.isActive == true && backgroundPrefetchCategoryId == categoryId) {
-            return
-        }
-
-        val remainingUnseen = KhmerExamQuestionBank.selectUnseenQuestions(
-            categoryId = categoryId,
-            requestedCount = desiredReserve,
-            excludeIds = seenQuestionIds
-        ).size
-        if (remainingUnseen >= desiredReserve) return
-
-        val toGenerate = (desiredReserve - remainingUnseen).coerceIn(5, PREFETCH_BATCH_MAX)
-        backgroundPrefetchJob?.cancel()
-        backgroundPrefetchCategoryId = categoryId
-        backgroundPrefetchJob = viewModelScope.launch {
-            try {
-                val avoidSnippets = KhmerExamQuestionBank.recentQuestionSnippets(
-                    categoryId = categoryId,
-                    limit = 45
-                )
-                val generated = withContext(Dispatchers.IO) {
-                    aiQuestionGenerator.generateQuestions(
-                        categoryId = categoryId,
-                        targetCount = toGenerate,
-                        customTopic = "",
-                        avoidQuestionSnippets = avoidSnippets
-                    )
-                }
-                if (generated.isNotEmpty()) {
-                    withContext(Dispatchers.IO) {
-                        dynamicQuestionStore?.appendAndSave(generated)
-                    }
-                    KhmerExamQuestionBank.registerDynamicQuestions(generated)
-                    refreshQuestionBankCounters()
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Silent background prefetch: never interrupt the user during an active exam
-                Log.w(TAG, "Silent background question prefetch skipped for $categoryId", e)
-            } finally {
-                if (backgroundPrefetchCategoryId == categoryId) {
-                    backgroundPrefetchCategoryId = null
-                }
-            }
-        }
+        // 100% offline bundled mode: no background network/AI calls.
     }
 
     private fun refreshQuestionBankCounters() {
@@ -285,13 +246,15 @@ class ExamPrepViewModel(
 
     private fun currentCountForScope(scopeId: String): Int {
         val specialty = HealthSpecialty.fromIdOrNull(scopeId)
+        val ministry = CambodiaMinistry.fromIdOrNull(scopeId)
         return when {
             specialty != null -> KhmerExamQuestionBank.countByHealthSpecialty(specialty)
             scopeId == VAULT_SCOPE_ALL_MOH_SPECIALTIES ->
                 HealthSpecialty.entries.sumOf { KhmerExamQuestionBank.countByHealthSpecialty(it) }
+            ministry != null -> KhmerExamQuestionBank.countByMinistry(ministry)
             scopeId == ExamCategory.GENERAL_KNOWLEDGE.id ->
                 KhmerExamQuestionBank.countByCategory(ExamCategory.GENERAL_KNOWLEDGE)
-            else -> KhmerExamQuestionBank.allQuestions.count { it.healthSpecialty == null }
+            else -> KhmerExamQuestionBank.allQuestions.size
         }
     }
 
@@ -546,128 +509,34 @@ class ExamPrepViewModel(
         }
 
         val requested = config.questionCount.coerceIn(1, 50)
-        val unseen = KhmerExamQuestionBank.selectUnseenQuestions(
-            categoryId = config.categoryId,
-            requestedCount = requested,
-            excludeIds = seenQuestionIds
-        )
-        val deficit = (requested - unseen.size).coerceAtLeast(0)
-
-        if (deficit == 0) {
-            // Plenty of unseen questions available — launch immediately with zero repeats!
-            launchSessionWithQuestions(config, unseen)
-            return true
-        }
-
-        // Unseen questions ran out (Attempt #2, #3, ...): automatically generate the exact deficit
-        // of brand-new non-repeating questions via Firebase AI Logic so consecutive attempts never repeat!
-        if (aiGenerationJob?.isActive == true) return false
-
-        val labelKh = ExamCategory.displayNameForId(config.categoryId)
-        pendingAutoExamConfig = config
-        _isAutoRefreshingForExam.value = true
-        _aiGenerationState.value = AiGenerationState.Generating(
-            generatedCount = 0,
-            targetCount = deficit,
-            labelKh = labelKh
-        )
-
-        val inflightSameCategory = if (backgroundPrefetchJob?.isActive == true &&
-            backgroundPrefetchCategoryId == config.categoryId
-        ) {
-            backgroundPrefetchJob
-        } else {
-            null
-        }
-
-        aiGenerationJob = viewModelScope.launch {
-            try {
-                // If silent background prefetch for this exact category is already running, let it finish first
-                if (inflightSameCategory != null) {
-                    inflightSameCategory.join()
-                    val refreshedUnseen = KhmerExamQuestionBank.selectUnseenQuestions(
-                        categoryId = config.categoryId,
-                        requestedCount = requested,
-                        excludeIds = seenQuestionIds
-                    )
-                    val remainingDeficit = (requested - refreshedUnseen.size).coerceAtLeast(0)
-                    if (remainingDeficit == 0) {
-                        _isAutoRefreshingForExam.value = false
-                        pendingAutoExamConfig = null
-                        _aiGenerationState.value = AiGenerationState.Idle
-                        launchSessionWithQuestions(config, refreshedUnseen)
-                        return@launch
-                    }
-                    _aiGenerationState.value = AiGenerationState.Generating(
-                        generatedCount = (deficit - remainingDeficit).coerceAtLeast(0),
-                        targetCount = deficit,
-                        labelKh = labelKh
-                    )
-                }
-
-                val latestUnseen = KhmerExamQuestionBank.selectUnseenQuestions(
+        // 100% offline pre-bundled exam start: prioritize unseen questions first, recycle smoothly if exhausted.
+        if (!KhmerExamQuestionBank.isBundledAssetsLoaded && bundledAssetsInitJob?.isActive == true) {
+            viewModelScope.launch {
+                bundledAssetsInitJob?.join()
+                val picked = KhmerExamQuestionBank.selectQuestionsForExam(
                     categoryId = config.categoryId,
                     requestedCount = requested,
                     excludeIds = seenQuestionIds
                 )
-                val finalDeficit = (requested - latestUnseen.size).coerceAtLeast(0)
-                if (finalDeficit == 0) {
-                    _isAutoRefreshingForExam.value = false
-                    pendingAutoExamConfig = null
-                    _aiGenerationState.value = AiGenerationState.Idle
-                    launchSessionWithQuestions(config, latestUnseen)
-                    return@launch
+                if (picked.isNotEmpty()) {
+                    launchSessionWithQuestions(config, picked)
+                } else {
+                    _snackbarMessage.value = "មិនទាន់មានសំណួរសម្រាប់ផ្នែកនេះទេ។"
                 }
-
-                val avoidSnippets = KhmerExamQuestionBank.recentQuestionSnippets(
-                    categoryId = config.categoryId,
-                    limit = 45
-                )
-                val generated = withContext(Dispatchers.IO) {
-                    aiQuestionGenerator.generateQuestions(
-                        categoryId = config.categoryId,
-                        targetCount = finalDeficit,
-                        customTopic = "",
-                        avoidQuestionSnippets = avoidSnippets,
-                        onProgress = { soFar, target ->
-                            _aiGenerationState.value = AiGenerationState.Generating(
-                                generatedCount = soFar,
-                                targetCount = target,
-                                labelKh = labelKh
-                            )
-                        }
-                    )
-                }
-
-                withContext(Dispatchers.IO) {
-                    dynamicQuestionStore?.appendAndSave(generated)
-                }
-                KhmerExamQuestionBank.registerDynamicQuestions(generated)
-                refreshQuestionBankCounters()
-                _isAutoRefreshingForExam.value = false
-                pendingAutoExamConfig = null
-                _aiGenerationState.value = AiGenerationState.Idle
-
-                val combinedFresh = (latestUnseen + generated).distinctBy { it.id }.shuffled()
-                launchSessionWithQuestions(config, combinedFresh)
-            } catch (e: TimeoutCancellationException) {
-                Log.e(TAG, "Auto fresh question generation timed out", e)
-                _aiGenerationState.value = AiGenerationState.Error(
-                    "ការបង្កើតសំណួរថ្មីអស់ពេលកំណត់។ សូមសាកល្បងម្តងទៀត ឬប្រើសំណួរមានស្រាប់សិន។"
-                )
-            } catch (e: CancellationException) {
-                _isAutoRefreshingForExam.value = false
-                pendingAutoExamConfig = null
-                _aiGenerationState.value = AiGenerationState.Idle
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Auto fresh question generation failed", e)
-                _aiGenerationState.value = AiGenerationState.Error(
-                    e.localizedMessage?.takeIf { it.isNotBlank() }
-                        ?: "មិនអាចបង្កើតសំណួរថ្មីបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ឬប្រើសំណួរមានស្រាប់សិន។"
-                )
             }
+            return true
         }
+
+        val selected = KhmerExamQuestionBank.selectQuestionsForExam(
+            categoryId = config.categoryId,
+            requestedCount = requested,
+            excludeIds = seenQuestionIds
+        )
+        if (selected.isEmpty()) {
+            _snackbarMessage.value = "មិនទាន់មានសំណួរសម្រាប់ផ្នែកនេះទេ។"
+            return false
+        }
+        launchSessionWithQuestions(config, selected)
         return true
     }
 

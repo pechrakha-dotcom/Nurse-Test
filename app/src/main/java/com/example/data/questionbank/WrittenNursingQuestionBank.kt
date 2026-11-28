@@ -11,6 +11,13 @@ object WrittenNursingQuestionBank {
     }
 
     @Volatile
+    private var bundledAssetQuestions: List<WrittenNursingQuestion> = emptyList()
+
+    @Volatile
+    var isBundledAssetsLoaded: Boolean = false
+        private set
+
+    @Volatile
     private var dynamicQuestions: List<WrittenNursingQuestion> = emptyList()
 
     @Volatile
@@ -23,11 +30,19 @@ object WrittenNursingQuestionBank {
         get() = _allQuestions.size
 
     @Synchronized
+    fun registerBundledAssetQuestions(questions: List<WrittenNursingQuestion>) {
+        if (isBundledAssetsLoaded || questions.isEmpty()) return
+        bundledAssetQuestions = questions
+        isBundledAssetsLoaded = true
+        _allQuestions = (bundledQuestions + bundledAssetQuestions + dynamicQuestions).distinctBy { it.id }
+    }
+
+    @Synchronized
     fun registerDynamicQuestions(questions: List<WrittenNursingQuestion>) {
         if (questions.isEmpty()) return
         val mergedDynamic = (dynamicQuestions + questions).distinctBy { it.id }
         dynamicQuestions = mergedDynamic
-        _allQuestions = (bundledQuestions + mergedDynamic).distinctBy { it.id }
+        _allQuestions = (bundledQuestions + bundledAssetQuestions + mergedDynamic).distinctBy { it.id }
     }
 
     fun countByTopic(topic: NursingEssayTopic): Int =

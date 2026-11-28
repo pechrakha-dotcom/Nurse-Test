@@ -50,6 +50,13 @@ object KhmerExamQuestionBank {
     }
 
     @Volatile
+    private var bundledAssetQuestions: List<ExamQuestion> = emptyList()
+
+    @Volatile
+    var isBundledAssetsLoaded: Boolean = false
+        private set
+
+    @Volatile
     private var dynamicQuestions: List<ExamQuestion> = emptyList()
 
     @Volatile
@@ -77,16 +84,28 @@ object KhmerExamQuestionBank {
         get() = dynamicQuestions.size
 
     @Synchronized
+    fun registerBundledAssetQuestions(questions: List<ExamQuestion>) {
+        if (isBundledAssetsLoaded || questions.isEmpty()) return
+        bundledAssetQuestions = questions
+        isBundledAssetsLoaded = true
+        rebuildIndexes()
+    }
+
+    @Synchronized
     fun registerDynamicQuestions(questions: List<ExamQuestion>) {
         if (questions.isEmpty()) return
-        val mergedDynamic = (dynamicQuestions + questions).distinctBy { it.id }
-        dynamicQuestions = mergedDynamic
+        dynamicQuestions = (dynamicQuestions + questions).distinctBy { it.id }
+        rebuildIndexes()
+    }
 
-        val dynamicGeneral = mergedDynamic.filter { it.ministry == null }
-        val dynamicMinistry = mergedDynamic.filter { it.ministry != null }
+    private fun rebuildIndexes() {
+        val assetGeneral = bundledAssetQuestions.filter { it.ministry == null }
+        val assetMinistry = bundledAssetQuestions.filter { it.ministry != null }
+        val dynamicGeneral = dynamicQuestions.filter { it.ministry == null }
+        val dynamicMinistry = dynamicQuestions.filter { it.ministry != null }
 
-        val updatedGeneral = (bundledGeneralQuestions + dynamicGeneral).distinctBy { it.id }
-        val updatedMinistry = (bundledMinistryQuestions + dynamicMinistry).distinctBy { it.id }
+        val updatedGeneral = (bundledGeneralQuestions + assetGeneral + dynamicGeneral).distinctBy { it.id }
+        val updatedMinistry = (bundledMinistryQuestions + assetMinistry + dynamicMinistry).distinctBy { it.id }
         val updatedAll = (updatedGeneral + updatedMinistry).distinctBy { it.id }
 
         _generalQuestions = updatedGeneral

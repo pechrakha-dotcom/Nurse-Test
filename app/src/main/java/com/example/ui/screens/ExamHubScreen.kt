@@ -168,13 +168,13 @@ fun ExamHubScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "ឃ្លាំងសំណួរ-ចម្លើយ ($totalQuestionsCount / ៥,០០០)",
+                                text = "ឃ្លាំងសំណួរ-ចម្លើយស្រាប់ ($totalQuestionsCount សំណួរ)",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "បង្កើតសំណួរស្តុកទុកជាស្រេចតាមក្រសួង (រួមទាំងមុខងារសាធារណៈ) និងអានចម្លើយទាំងអស់",
+                                text = "មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត • អាន និងស្វែងរកសំណួរ-ចម្លើយទាំងអស់ដោយមិនបាច់ប្រើ API",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
                                 maxLines = 2,
@@ -477,7 +477,7 @@ fun ExamHubScreen(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "• សំណួរថ្មីសុទ្ធ មិនចេញដដែលៗ (ប្រព័ន្ធបង្កើតសំណួរថ្មីបន្ថែមអូតូពេលកំពុងឆ្លើយ)",
+                            text = "• សំណួរថ្មីសុទ្ធ មិនចេញដដែលៗ • មានស្រាប់ ១០០% ក្រៅអ៊ីនធឺណិត មិនបាច់ប្រើ API",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
                         )
