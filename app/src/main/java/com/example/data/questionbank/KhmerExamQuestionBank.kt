@@ -57,9 +57,6 @@ object KhmerExamQuestionBank {
         addAll(KhmerExamQuestionBankPart2.digitalGovQuestions)
         addAll(KhmerExamQuestionBankPart5.digitalGovExtra)
         addAll(KhmerExamQuestionBankPart7.digitalGovExtra2)
-        addAll(KhmerExamQuestionBankPart2.englishQuestions)
-        addAll(KhmerExamQuestionBankPart5.englishExtra)
-        addAll(KhmerExamQuestionBankPart7.englishExtra2)
     }.map { it.withEnglishDigits() }
 
     private val bundledMinistryQuestions: List<ExamQuestion> = buildList {

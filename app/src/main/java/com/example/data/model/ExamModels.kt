@@ -44,9 +44,9 @@ enum class ExamCategory(
     ),
     ENGLISH(
         id = "ENGLISH",
-        titleKh = "ភាសាអង់គ្លេសរដ្ឋបាល",
-        shortTitleKh = "ភាសាអង់គ្លេស",
-        subtitleKh = "វាក្យស័ព្ទរដ្ឋបាល • វេយ្យាករណ៍ • ការទំនាក់ទំនងផ្លូវការ"
+        titleKh = "វេយ្យាករណ៍អង់គ្លេស (Grammar QCM)",
+        shortTitleKh = "Grammar QCM",
+        subtitleKh = "Tenses • Passive • Conditionals • Prepositions • Modals • Clauses"
     );
 
     companion object {

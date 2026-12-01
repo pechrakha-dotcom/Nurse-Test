@@ -32,7 +32,8 @@ object BundledAssetQuestionLoader {
     private val MCQ_ASSET_FILES = listOf(
         "questionbank/mcs_5000.qbank",
         "questionbank/moh_specialties_7000.qbank",
-        "questionbank/general_knowledge_1000.qbank"
+        "questionbank/general_knowledge_1000.qbank",
+        "questionbank/english_grammar_qcm.qbank"
     )
 
     private const val WRITTEN_NURSING_ASSET_FILE = "questionbank/written_nursing_200.qbank"
